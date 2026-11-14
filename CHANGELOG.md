@@ -4,6 +4,10 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
+### Changed
+
+- **Suite renamed inside:** Command is now Standing Orders: Quartermaster (`/so quartermaster`). The hub finds Quartermaster, Vendor and Mail under their new `StandingOrders_<Name>` folders and still under the old Faves, SellAll and MailAll ones.
+
 ## [0.1.0] - 2026-11-14
 
 ### Added

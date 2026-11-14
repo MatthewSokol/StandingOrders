@@ -3,7 +3,7 @@
 ## Notes: One window for the Standing Orders suite: which addons are installed and their versions, and a tab with each one's settings.
 ## Author: MatthewSokol
 ## Version: @project-version@
-## OptionalDeps: Faves, SellAll, MailAll, !Mechanic
+## OptionalDeps: StandingOrders_Quartermaster, StandingOrders_Vendor, StandingOrders_Mail, Faves, SellAll, MailAll, !Mechanic
 ## SavedVariables: StandingOrdersDB
 ## IconTexture: Interface\Icons\INV_Misc_Note_01
 ## Category: Inventory

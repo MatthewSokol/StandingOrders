@@ -10,15 +10,26 @@ ns.SO = SO
 ns.NAME, ns.PREFIX = "Standing Orders", "Standing Orders: "
 local PREFIX = ns.PREFIX
 
--- The known suite members. Any other installed addon titled "Standing Orders: X" is picked up as well.
+-- The known suite members: folders and API globals, the current name first and the old one after it,
+-- so an install with either works. Any other installed addon titled "Standing Orders: X" is picked up too.
 local KNOWN = {
-  { folder = "Faves", short = "Command", cmd = "/soc",
-    open = function() local m = _G.Faves; if m and m.OpenSettings then m.OpenSettings() end end },
-  { folder = "SellAll", short = "Vendor", cmd = "/sov",
-    open = function() local m = _G.SellAll; if m and m.OpenSettings then m:OpenSettings() end end },
-  { folder = "MailAll", short = "Mail", cmd = "/som",
-    open = function() local m = _G.MailAll; if m and m.ShowSettings then m:ShowSettings() end end },
+  { short = "Quartermaster", folders = { "StandingOrders_Quartermaster", "Faves" },
+    globals = { "StandingOrdersQuartermaster", "Faves" }, method = "OpenSettings" },
+  { short = "Vendor", folders = { "StandingOrders_Vendor", "SellAll" },
+    globals = { "StandingOrdersVendor", "SellAll" }, method = "OpenSettings" },
+  { short = "Mail", folders = { "StandingOrders_Mail", "MailAll" },
+    globals = { "StandingOrdersMail", "MailAll" }, method = "ShowSettings" },
 }
+
+-- Opens a known addon's own settings through the first of its API globals that has the method.
+local function Opener(k)
+  return function()
+    for _, name in ipairs(k.globals) do
+      local api = _G[name]
+      if type(api) == "table" and type(api[k.method]) == "function" then return api[k.method](api) end
+    end
+  end
+end
 
 local A = C_AddOns or {}
 local GetNumAddOns = A.GetNumAddOns or GetNumAddOns
@@ -73,8 +84,11 @@ end
 function SO.Mods()
   local list, byFolder = {}, {}
   for _, k in ipairs(KNOWN) do
-    local m = { folder = k.folder, short = k.short, cmd = k.cmd, open = k.open, title = PREFIX .. k.short }
-    list[#list + 1], byFolder[k.folder] = m, m
+    local folder = k.folders[1]
+    for _, f in ipairs(k.folders) do if Info(f) then folder = f; break end end
+    local m = { folder = folder, short = k.short, open = Opener(k), title = PREFIX .. k.short }
+    list[#list + 1] = m
+    for _, f in ipairs(k.folders) do byFolder[f] = m end
   end
   for i = 1, (GetNumAddOns and GetNumAddOns() or 0) do
     local folder = (GetAddOnInfo(i))
