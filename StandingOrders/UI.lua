@@ -1,0 +1,335 @@
+-- The Standing Orders window: an Overview tab, then one tab per loaded suite addon showing its own
+-- Options page. A page is borrowed (reparented into the window) only while its tab is shown, and
+-- given back when the tab changes or the window closes, so Esc > Options keeps working as before.
+local ADDON, ns = ...
+local SO = ns.SO
+
+local W, H = 720, 580
+local window, scroll, holder, overview, missing
+local tabs, tabButtons, shown, lastKey = {}, {}, nil, "overview"
+local borrowed = {} -- [page frame] = its own parent (false for none)
+
+local function Label(parent, text, font)
+  local fs = parent:CreateFontString(nil, "ARTWORK", font or "GameFontHighlight")
+  fs:SetJustifyH("LEFT")
+  fs:SetText(text or "")
+  return fs
+end
+
+local function Later(fn)
+  if C_Timer and C_Timer.After then C_Timer.After(0, fn) else fn() end
+end
+
+-- How tall a page's content is: from its top to the lowest shown region or child.
+local function Extent(frame)
+  local top = frame:GetTop()
+  if not top then return nil end
+  local low = top
+  local function Look(r)
+    if r:IsShown() then
+      local b = r:GetBottom()
+      if b and b < low then low = b end
+    end
+  end
+  for _, r in ipairs({ frame:GetRegions() }) do Look(r) end
+  for _, c in ipairs({ frame:GetChildren() }) do Look(c) end
+  return top - low + 16
+end
+
+-- Sizes the scroll area to the page, after the page has laid itself out.
+local function Fit(page)
+  local view = scroll:GetHeight()
+  page:SetHeight(view)
+  holder:SetHeight(view)
+  Later(function()
+    if shown ~= page then return end
+    local h = math.max(view, Extent(page) or view)
+    page:SetHeight(h)
+    holder:SetHeight(h)
+  end)
+end
+
+local function Borrow(page)
+  if page:GetParent() ~= holder then borrowed[page] = page:GetParent() or false end
+  page:SetParent(holder)
+  page:ClearAllPoints()
+  page:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
+  page:SetWidth(holder:GetWidth())
+  page:Show()
+end
+
+-- Gives a page back, unless Esc > Options has taken it in the meantime.
+local function Return(page)
+  if borrowed[page] == nil or page:GetParent() ~= holder then return end
+  page:Hide()
+  page:ClearAllPoints()
+  page:SetParent(borrowed[page] or nil)
+  borrowed[page] = nil
+end
+
+local function Hide(page)
+  if not page then return end
+  if borrowed[page] ~= nil then Return(page) else page:Hide() end
+end
+
+---------------------------------------------------------------------------------------------------
+-- Overview tab
+
+local COLS = { 0, 200, 380, 520 }
+local rows = {}
+
+local function Row(i)
+  if rows[i] then return rows[i] end
+  local r = {}
+  for c = 1, 4 do r[c] = Label(overview, "", c == 1 and "GameFontNormal" or "GameFontHighlight") end
+  r.open = CreateFrame("Button", nil, overview, "UIPanelButtonTemplate")
+  r.open:SetSize(60, 20)
+  local y = -96 - i * 24
+  for c = 1, 4 do r[c]:SetPoint("TOPLEFT", COLS[c], y) end
+  r.open:SetPoint("TOPLEFT", COLS[4] + 100, y + 3)
+  rows[i] = r
+  return r
+end
+
+local function RefreshOverview()
+  local db = ns.DB()
+  overview.title:SetText(("%s %s"):format(ns.NAME, ns.Version(ADDON)))
+  local mods = SO.Mods()
+  for i, m in ipairs(mods) do
+    local r = Row(i)
+    r[1]:SetText(m.title)
+    r[2]:SetText(ns.StatusText(m))
+    r[3]:SetText(m.version or "")
+    r[4]:SetText(m.seen and m.seen.at and date("%Y-%m-%d", m.seen.at) or "")
+    r.open:SetText("Open")
+    r.open[m.loaded and "Show" or "Hide"](r.open)
+    r.open:SetScript("OnClick", function() SO.Select(m.folder) end)
+    for c = 1, 4 do r[c]:Show() end
+  end
+  for i = #mods + 1, #rows do
+    for c = 1, 4 do rows[i][c]:Hide() end
+    rows[i].open:Hide()
+  end
+  overview.orderLabel:ClearAllPoints()
+  overview.orderLabel:SetPoint("TOPLEFT", 0, -96 - (#mods + 1) * 24 - 16)
+  overview.alpha:SetChecked(db.order ~= "recent")
+  overview.recent:SetChecked(db.order == "recent")
+end
+
+local function CreateOverview()
+  overview = CreateFrame("Frame", nil, holder)
+  overview.title = Label(overview, "", "GameFontNormalLarge")
+  overview.title:SetPoint("TOPLEFT", 0, 0)
+  local note = Label(overview, "Every Standing Orders addon, installed or not. Each loaded one has its own tab with the " ..
+    "same settings as its page in Esc > Options > AddOns.")
+  note:SetPoint("TOPLEFT", overview.title, "BOTTOMLEFT", 0, -8)
+  note:SetWidth(W - 80)
+  local heads = { "Addon", "Status", "Version", "Version since" }
+  for c = 1, 4 do Label(overview, heads[c], "GameFontDisableSmall"):SetPoint("TOPLEFT", COLS[c], -96) end
+
+  overview.orderLabel = Label(overview, "Tab order:", "GameFontNormal")
+  local function Radio(text, order, anchor)
+    local b = CreateFrame("CheckButton", nil, overview, "UICheckButtonTemplate")
+    b:SetPoint("LEFT", anchor, "RIGHT", anchor == overview.orderLabel and 8 or 120, 0)
+    local label = b.Text or b.text
+    label:SetText(text)
+    b:SetScript("OnClick", function()
+      ns.DB().order = order
+      SO.Refresh()
+    end)
+    return b
+  end
+  overview.alpha = Radio("A-Z", "alpha", overview.orderLabel)
+  overview.recent = Radio("Recently updated first", "recent", overview.alpha)
+end
+
+-- Shown on a tab whose addon is loaded but registered no Options page the hub could find.
+local function CreateMissing()
+  missing = CreateFrame("Frame", nil, holder)
+  missing.text = Label(missing, "")
+  missing.text:SetPoint("TOPLEFT", 0, 0)
+  missing.text:SetWidth(W - 80)
+  missing.open = CreateFrame("Button", nil, missing, "UIPanelButtonTemplate")
+  missing.open:SetSize(220, 24)
+  missing.open:SetPoint("TOPLEFT", missing.text, "BOTTOMLEFT", 0, -12)
+end
+
+---------------------------------------------------------------------------------------------------
+-- Tabs
+
+local function Key(m) return m == "overview" and "overview" or m.folder end
+
+local function LayoutTabs()
+  tabs = { "overview" }
+  for _, m in ipairs(SO.TabMods()) do tabs[#tabs + 1] = m end
+  local prev
+  for i, m in ipairs(tabs) do
+    local b = tabButtons[i]
+    if not b then
+      b = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
+      b:SetHeight(22)
+      tabButtons[i] = b
+    end
+    b:SetText(m == "overview" and "Overview" or m.short)
+    local fs = b:GetFontString()
+    b:SetWidth(math.max(80, (fs and fs:GetStringWidth() or 0) + 24))
+    b:ClearAllPoints()
+    if prev then b:SetPoint("LEFT", prev, "RIGHT", 4, 0) else b:SetPoint("TOPLEFT", window, "TOPLEFT", 14, -30) end
+    b:SetScript("OnClick", function() SO.Select(Key(m)) end)
+    b:Show()
+    prev = b
+  end
+  for i = #tabs + 1, #tabButtons do tabButtons[i]:Hide() end
+end
+
+-- Shows a tab: "overview" or an addon's folder name. Unknown or unloaded ones fall back to Overview.
+function SO.Select(key)
+  if not window then return end
+  local mod = "overview"
+  for _, m in ipairs(tabs) do if Key(m) == key then mod = m end end
+  Hide(shown)
+  shown = nil
+  if mod == "overview" then
+    RefreshOverview()
+    overview:Show()
+    shown = overview
+  elseif ns.pages[mod.title] then
+    shown = ns.pages[mod.title]
+    Borrow(shown)
+  else
+    missing.text:SetText(("%s is loaded, but it hasn't registered an Options page the hub can show. Update it, or open its own settings."):format(mod.title))
+    missing.open:SetText("Open " .. mod.short .. " settings")
+    missing.open:SetScript("OnClick", function() if mod.open then mod.open() end end)
+    missing.open[mod.open and "Show" or "Hide"](missing.open)
+    missing:Show()
+    shown = missing
+  end
+  lastKey = Key(mod)
+  for i, m in ipairs(tabs) do
+    local b = tabButtons[i]
+    if m == mod then b:LockHighlight() else b:UnlockHighlight() end
+  end
+  scroll:SetVerticalScroll(0)
+  Fit(shown)
+end
+
+-- Re-sorts the tabs (after the order changes) and stays on the same tab.
+function SO.Refresh()
+  if not window or not window:IsShown() then return end
+  LayoutTabs()
+  SO.Select(lastKey)
+end
+
+---------------------------------------------------------------------------------------------------
+-- Window
+
+local function CreateWindow()
+  window = CreateFrame("Frame", "StandingOrdersFrame", UIParent, "BasicFrameTemplateWithInset")
+  window:SetSize(W, H)
+  window:SetPoint("CENTER")
+  window:SetFrameStrata("DIALOG")
+  window:SetClampedToScreen(true)
+  window:SetMovable(true)
+  window:EnableMouse(true)
+  window:RegisterForDrag("LeftButton")
+  window:SetScript("OnDragStart", window.StartMoving)
+  window:SetScript("OnDragStop", window.StopMovingOrSizing)
+  window:Hide()
+  tinsert(UISpecialFrames, "StandingOrdersFrame") -- Esc closes it
+  local title = window.TitleText or Label(window, "", "GameFontHighlight")
+  if not window.TitleText then title:SetPoint("TOP", 0, -5) end
+  title:SetText(ns.NAME)
+
+  scroll = CreateFrame("ScrollFrame", "StandingOrdersScroll", window, "UIPanelScrollFrameTemplate")
+  scroll:SetPoint("TOPLEFT", 16, -64)
+  scroll:SetPoint("BOTTOMRIGHT", -32, 12)
+  holder = CreateFrame("Frame", nil, scroll)
+  holder:SetSize(W - 48, H - 76)
+  scroll:SetScrollChild(holder)
+  CreateOverview()
+  CreateMissing()
+  overview:SetAllPoints(holder)
+  missing:SetAllPoints(holder)
+  overview:Hide()
+  missing:Hide()
+
+  window:SetScript("OnShow", function()
+    LayoutTabs()
+    SO.Select(lastKey)
+  end)
+  window:SetScript("OnHide", function()
+    Hide(shown)
+    shown = nil
+  end)
+end
+
+-- Opens the window, on a tab if given ("overview" or a folder name); toggles when none is given.
+function SO.Open(key)
+  if not window then CreateWindow() end
+  if key then lastKey = key end
+  if window:IsShown() then
+    if key then SO.Select(key) else window:Hide() end
+  else
+    window:Show()
+  end
+end
+
+---------------------------------------------------------------------------------------------------
+-- Esc > Options > AddOns > Standing Orders: points to the window.
+
+local function CreatePanel()
+  local panel = CreateFrame("Frame")
+  panel.name = ns.NAME
+  local title = Label(panel, ns.NAME, "GameFontNormalLarge")
+  title:SetPoint("TOPLEFT", 16, -16)
+  local note = Label(panel, "One window for every Standing Orders addon: which are installed, their versions, " ..
+    "and a tab with each one's settings. Type /so to open it.")
+  note:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
+  note:SetWidth(560)
+  local open = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+  open:SetSize(200, 24)
+  open:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -12)
+  open:SetText("Open " .. ns.NAME)
+  open:SetScript("OnClick", function()
+    if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
+    if InterfaceOptionsFrame and InterfaceOptionsFrame:IsShown() then HideUIPanel(InterfaceOptionsFrame) end
+    SO.Open("overview")
+  end)
+  if Settings and Settings.RegisterCanvasLayoutCategory then
+    Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(panel, panel.name))
+  elseif InterfaceOptions_AddCategory then
+    InterfaceOptions_AddCategory(panel)
+  end
+end
+
+function ns.OnLogin()
+  CreatePanel()
+end
+
+---------------------------------------------------------------------------------------------------
+-- Slash commands
+
+local function Help()
+  ns.Print("Commands:")
+  print("  /so - open or close the window")
+  print("  /so status - which Standing Orders addons are installed, and their versions")
+  for _, m in ipairs(SO.Mods()) do
+    print(("  /so %s - open the %s tab%s"):format(m.short:lower(), m.short, m.loaded and "" or " (not loaded)"))
+  end
+end
+
+SLASH_STANDINGORDERS1 = "/so"
+SLASH_STANDINGORDERS2 = "/standingorders"
+SlashCmdList.STANDINGORDERS = function(msg)
+  local cmd = (msg or ""):lower():match("^%s*(.-)%s*$")
+  if cmd == "" then return SO.Open() end
+  if cmd == "status" then return SO.Status() end
+  if cmd == "overview" then return SO.Open("overview") end
+  for _, m in ipairs(SO.Mods()) do
+    if cmd == m.short:lower() or cmd == m.folder:lower() then
+      if not m.loaded then return ns.Print("%s isn't loaded (%s).", m.title, ns.StatusText(m)) end
+      return SO.Open(m.folder)
+    end
+  end
+  Help()
+end
