@@ -9,7 +9,7 @@
     "check": ["node tools/run.js check"],
     "test": ["node tools/run.js smoke"],
     "tryout": ["powershell -ExecutionPolicy Bypass -File install.ps1"],
-    "verify": ["node ~/.claude/skills/wow-mod-dev/scripts/install.js StandingOrders --verify --flavor _forever_"],
+    "verify": ["node {skills}/wow-mod-dev/scripts/install.js StandingOrders --verify --flavor _forever_"],
     "changeTests": ["node tools/run.js"]
   },
   "intake": [
