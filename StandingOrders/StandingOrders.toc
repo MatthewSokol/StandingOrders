@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: Standing Orders
+## Notes: One window for the Standing Orders suite: which addons are installed and their versions, and a tab with each one's settings.
+## Author: MatthewSokol
+## Version: @project-version@
+## OptionalDeps: Faves, SellAll, MailAll, !Mechanic
+## SavedVariables: StandingOrdersDB
+## IconTexture: Interface\Icons\INV_Misc_Note_01
+## Category: Inventory
+## X-License: MIT
+
+StandingOrders.lua
+UI.lua

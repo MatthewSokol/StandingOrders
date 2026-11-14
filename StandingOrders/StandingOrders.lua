@@ -1,0 +1,153 @@
+-- Standing Orders: one window for the whole suite. An Overview tab lists every Standing Orders addon
+-- (installed or not, loaded or not, version, when its version last changed), and each loaded addon gets
+-- a tab showing its own settings page. The hub never changes the other addons: it borrows each one's
+-- Options page while its tab is open and hands it back afterwards (UI.lua).
+local ADDON, ns = ...
+local SO = {}
+_G.StandingOrders = SO
+ns.SO = SO
+
+ns.NAME, ns.PREFIX = "Standing Orders", "Standing Orders: "
+local PREFIX = ns.PREFIX
+
+-- The known suite members. Any other installed addon titled "Standing Orders: X" is picked up as well.
+local KNOWN = {
+  { folder = "Faves", short = "Command", cmd = "/soc",
+    open = function() local m = _G.Faves; if m and m.OpenSettings then m.OpenSettings() end end },
+  { folder = "SellAll", short = "Vendor", cmd = "/sov",
+    open = function() local m = _G.SellAll; if m and m.OpenSettings then m:OpenSettings() end end },
+  { folder = "MailAll", short = "Mail", cmd = "/som",
+    open = function() local m = _G.MailAll; if m and m.ShowSettings then m:ShowSettings() end end },
+}
+
+local A = C_AddOns or {}
+local GetNumAddOns = A.GetNumAddOns or GetNumAddOns
+local GetAddOnInfo = A.GetAddOnInfo or GetAddOnInfo
+local GetMeta = A.GetAddOnMetadata or GetAddOnMetadata
+local IsLoaded = A.IsAddOnLoaded or IsAddOnLoaded
+
+local db -- StandingOrdersDB, set at ADDON_LOADED
+function ns.DB() return db end
+
+function ns.Print(fmt, ...)
+  print("|cff33bbffStanding Orders|r: " .. (select("#", ...) > 0 and fmt:format(...) or fmt))
+end
+
+local function StripColors(s)
+  return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+end
+
+---------------------------------------------------------------------------------------------------
+-- Borrowing the addons' Options pages. Each one registers its page at PLAYER_LOGIN; these post-hooks
+-- (no taint: nothing is replaced) note the frame of every page named "Standing Orders: X".
+
+local pages = {} -- [title] = frame
+ns.pages = pages
+
+local function Capture(frame, name)
+  name = type(name) == "string" and name or (type(frame) == "table" and frame.name)
+  if type(frame) == "table" and type(name) == "string" and name:sub(1, #PREFIX) == PREFIX then pages[name] = frame end
+end
+if Settings and Settings.RegisterCanvasLayoutCategory then
+  hooksecurefunc(Settings, "RegisterCanvasLayoutCategory", Capture)
+end
+if InterfaceOptions_AddCategory then
+  hooksecurefunc("InterfaceOptions_AddCategory", function(frame) Capture(frame) end)
+end
+
+---------------------------------------------------------------------------------------------------
+-- The suite: who is installed, loaded, which version.
+
+local function Info(folder)
+  local ok, name, title, _, loadable, reason = pcall(GetAddOnInfo, folder)
+  if not ok or not name or reason == "MISSING" then return nil end
+  return StripColors(title or name), loadable, reason
+end
+
+function ns.Version(folder)
+  local v = GetMeta and GetMeta(folder, "Version")
+  return (v and v ~= "" and v ~= "@project-version@") and v or "dev"
+end
+
+-- Every suite member, known or found: { folder, short, title, installed, loaded, reason, version, seen }.
+function SO.Mods()
+  local list, byFolder = {}, {}
+  for _, k in ipairs(KNOWN) do
+    local m = { folder = k.folder, short = k.short, cmd = k.cmd, open = k.open, title = PREFIX .. k.short }
+    list[#list + 1], byFolder[k.folder] = m, m
+  end
+  for i = 1, (GetNumAddOns and GetNumAddOns() or 0) do
+    local folder = (GetAddOnInfo(i))
+    local title = folder and Info(folder)
+    if title and folder ~= ADDON and not byFolder[folder] and title:sub(1, #PREFIX) == PREFIX then
+      local m = { folder = folder, short = title:sub(#PREFIX + 1), title = title }
+      list[#list + 1], byFolder[folder] = m, m
+    end
+  end
+  for _, m in ipairs(list) do
+    local title, _, reason = Info(m.folder)
+    m.installed = title ~= nil
+    if title then m.title = title end
+    m.loaded = m.installed and IsLoaded(m.folder) and true or false
+    m.reason = reason
+    m.version = m.installed and ns.Version(m.folder) or nil
+    m.seen = db and db.seen[m.folder]
+  end
+  return list
+end
+
+-- Remembers when each addon's version changed, so tabs can be sorted by most recently updated.
+function ns.NoteVersions()
+  for _, m in ipairs(SO.Mods()) do
+    local s = db.seen[m.folder]
+    if m.installed and (not s or s.version ~= m.version) then
+      db.seen[m.folder] = { version = m.version, at = time(), previous = s and s.version }
+    end
+  end
+end
+
+function ns.StatusText(m)
+  if not m.installed then return "|cff808080not installed|r" end
+  if m.loaded then return "|cff40ff40loaded|r" end
+  if m.reason == "DISABLED" then return "|cffffd100installed, disabled|r" end
+  local why = m.reason and (" (" .. m.reason:lower():gsub("_", " ") .. ")") or ""
+  return "|cffff8040installed, not loaded|r" .. why
+end
+
+-- The loaded addons in tab order: A-Z by short name, or most recently updated first.
+function SO.TabMods()
+  local tabs = {}
+  for _, m in ipairs(SO.Mods()) do if m.loaded then tabs[#tabs + 1] = m end end
+  local recent = db and db.order == "recent"
+  table.sort(tabs, function(a, b)
+    local ta, tb = a.seen and a.seen.at or 0, b.seen and b.seen.at or 0
+    if recent and ta ~= tb then return ta > tb end
+    return a.short < b.short
+  end)
+  return tabs
+end
+
+function SO.Status()
+  ns.Print("%s %s", ns.NAME, ns.Version(ADDON))
+  for _, m in ipairs(SO.Mods()) do
+    print(("  %s: %s%s"):format(m.title, ns.StatusText(m), m.version and ("  " .. m.version) or ""))
+  end
+end
+
+---------------------------------------------------------------------------------------------------
+-- Saved settings (tab order, versions seen) and startup.
+
+local f = CreateFrame("Frame")
+f:RegisterEvent("ADDON_LOADED")
+f:RegisterEvent("PLAYER_LOGIN")
+f:SetScript("OnEvent", function(_, event, arg1)
+  if event == "ADDON_LOADED" and arg1 == ADDON then
+    StandingOrdersDB = StandingOrdersDB or {}
+    db = StandingOrdersDB
+    db.seen = db.seen or {} -- [folder] = { version, at, previous }
+    if db.order ~= "recent" then db.order = "alpha" end
+  elseif event == "PLAYER_LOGIN" then
+    ns.NoteVersions()
+    if ns.OnLogin then ns.OnLogin() end
+  end
+end)
