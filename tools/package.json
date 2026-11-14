@@ -1,0 +1,8 @@
+{
+  "name": "standingorders-tools",
+  "private": true,
+  "description": "Offline checks for Standing Orders: Lua block balance and a stubbed-WoW smoke test",
+  "dependencies": {
+    "fengari": "0.1.4"
+  }
+}

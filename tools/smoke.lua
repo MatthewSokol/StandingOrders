@@ -1,0 +1,166 @@
+-- Smoke test: loads Standing Orders in a Lua VM with a small stubbed WoW API and drives it.
+-- Run by tools/run.js, which passes the addon's files (TOC order) as FILES = { {name, source}, ... }.
+-- Character names never appear here: the hub doesn't touch any.
+local failures, out = 0, {}
+local function ok(cond, what)
+  if cond then out[#out + 1] = "  ok    " .. what else failures = failures + 1; out[#out + 1] = "  FAIL  " .. what end
+end
+
+---------------------------------------------------------------------------------------------------
+-- Frames
+
+local frames = {}
+local M = {}
+local FIELDS = { TitleText = true, text = true, Text = true, name = true }
+local MT = { __index = function(_, k) if FIELDS[k] or k:sub(1, 1) == "_" then return nil end; return M[k] or function() end end }
+local function New(kind, name, parent)
+  local f = setmetatable({ _kind = kind, _parent = parent, _shown = true, _scripts = {}, _text = "", _h = 100, _w = 100 }, MT)
+  if name then _G[name] = f end
+  frames[#frames + 1] = f
+  return f
+end
+function M:SetParent(p) self._parent = p end
+function M:GetParent() return self._parent end
+function M:Show() local was = self:IsShown(); self._shown = true; if not was and self._scripts.OnShow then self._scripts.OnShow(self) end end
+function M:Hide() local was = self:IsShown(); self._shown = false; if was and self._scripts.OnHide then self._scripts.OnHide(self) end end
+function M:IsShown() return self._shown end
+function M:SetScript(k, fn) self._scripts[k] = fn end
+function M:GetScript(k) return self._scripts[k] end
+function M:Click() if self._scripts.OnClick then self._scripts.OnClick(self, "LeftButton") end end
+function M:SetText(t) self._text = t end
+function M:GetText() return self._text end
+function M:GetStringWidth() return #tostring(self._text) * 6 end
+function M:CreateFontString() return New("FontString", nil, self) end
+function M:CreateTexture() return New("Texture", nil, self) end
+function M:GetFontString() self._fs = self._fs or New("FontString", nil, self); return self._fs end
+function M:SetHeight(h) self._h = h end
+function M:GetHeight() return self._h end
+function M:SetWidth(w) self._w = w end
+function M:GetWidth() return self._w end
+function M:SetSize(w, h) self._w, self._h = w, h end
+function M:GetTop() return 500 end
+function M:GetBottom() return 450 end
+function M:GetRegions() return end
+function M:GetChildren() return end
+function M:SetChecked(v) self._checked = v and true or false end
+function M:GetChecked() return self._checked end
+
+function CreateFrame(kind, name, parent, template)
+  local f = New(kind, name, parent)
+  if kind == "CheckButton" then f.Text = New("FontString", nil, f) end
+  if kind == "Frame" and template == nil and parent == nil then f._shown = true end
+  return f
+end
+UIParent = New("Frame", "UIParent")
+
+---------------------------------------------------------------------------------------------------
+-- Addons, settings, misc
+
+local ADDONS = {
+  { "StandingOrders", "Standing Orders", true, nil, "v0.1.0" },
+  { "Faves", "Standing Orders: Command", true, nil, "v1.2.0" },
+  { "SellAll", "Standing Orders: Vendor", true, nil, "v1.1.0" },
+  { "SOExtra", "Standing Orders: Extra", false, "DISABLED", "v0.0.1" },
+  { "OtherAddon", "Something Else", true, nil, "1.0" },
+}
+local function Find(x)
+  if type(x) == "number" then return ADDONS[x] end
+  for _, a in ipairs(ADDONS) do if a[1] == x then return a end end
+end
+C_AddOns = {
+  GetNumAddOns = function() return #ADDONS end,
+  GetAddOnInfo = function(x)
+    local a = Find(x)
+    if not a then return x, nil, nil, false, "MISSING" end
+    return a[1], a[2], "", a[3], a[4]
+  end,
+  GetAddOnMetadata = function(x, field) local a = Find(x); return a and field == "Version" and a[5] or nil end,
+  IsAddOnLoaded = function(x) local a = Find(x); return a and a[3] or false end,
+}
+
+function hooksecurefunc(a, b, c)
+  local tbl, name, fn = a, b, c
+  if type(a) == "string" then tbl, name, fn = _G, a, b end
+  local orig = tbl[name]
+  tbl[name] = function(...) local r = { orig(...) }; fn(...); return (table.unpack or unpack)(r) end
+end
+local categories = {}
+Settings = {
+  RegisterCanvasLayoutCategory = function(frame, name) local c = { frame = frame, name = name }; return c end,
+  RegisterAddOnCategory = function(c) categories[#categories + 1] = c end,
+}
+C_Timer = { After = function(_, fn) fn() end }
+time, date = os.time, os.date
+tinsert = table.insert
+UISpecialFrames, SlashCmdList = {}, {}
+local printed = {}
+print = function(...) printed[#printed + 1] = table.concat({ ... }, " ") end
+
+---------------------------------------------------------------------------------------------------
+-- Load and drive
+
+local ns = {}
+for _, file in ipairs(FILES) do
+  local chunk, err = load(file[2], "@" .. file[1])
+  if not chunk then error(err) end
+  chunk("StandingOrders", ns)
+end
+local function Fire(event, ...)
+  for _, f in ipairs(frames) do if f._scripts.OnEvent then f._scripts.OnEvent(f, event, ...) end end
+end
+
+Fire("ADDON_LOADED", "StandingOrders")
+-- Standing Orders: Command registers its Options page at PLAYER_LOGIN, like the real one; Vendor registers none here.
+local cmdPage = CreateFrame("Frame")
+cmdPage.name = "Standing Orders: Command"
+Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(cmdPage, cmdPage.name))
+cmdPage:Hide()
+Fire("PLAYER_LOGIN")
+
+local SO = StandingOrders
+ok(SO and ns.pages["Standing Orders: Command"] == cmdPage, "captures the Command Options page")
+ok(#categories == 2 and categories[2].name == "Standing Orders", "registers its own Options page")
+ok(StandingOrdersDB.seen.Faves and StandingOrdersDB.seen.Faves.version == "v1.2.0", "remembers versions seen")
+ok(StandingOrdersDB.seen.MailAll == nil, "nothing saved for an addon that isn't installed")
+
+local mods = {}
+for _, m in ipairs(SO.Mods()) do mods[m.folder] = m end
+ok(mods.MailAll and not mods.MailAll.installed, "Mail: not installed")
+ok(mods.SOExtra and mods.SOExtra.installed and not mods.SOExtra.loaded, "finds an unknown Standing Orders addon, disabled")
+ok(mods.OtherAddon == nil, "ignores other addons")
+local tabs = SO.TabMods()
+ok(#tabs == 2 and tabs[1].short == "Command" and tabs[2].short == "Vendor", "tabs: loaded addons only, A-Z")
+
+SlashCmdList.STANDINGORDERS("")
+local win = StandingOrdersFrame
+ok(win and win:IsShown(), "/so opens the window")
+SlashCmdList.STANDINGORDERS("command")
+local holder = cmdPage:GetParent()
+ok(holder and holder ~= UIParent and cmdPage:IsShown(), "Command tab shows its Options page in the window")
+SlashCmdList.STANDINGORDERS("vendor")
+ok(cmdPage:GetParent() == nil and not cmdPage:IsShown(), "switching tabs gives the page back")
+SlashCmdList.STANDINGORDERS("command")
+win:Hide()
+ok(cmdPage:GetParent() == nil and not cmdPage:IsShown(), "closing the window gives the page back")
+local container = CreateFrame("Frame", "SettingsContainer")
+SlashCmdList.STANDINGORDERS("")
+SlashCmdList.STANDINGORDERS("command")
+cmdPage:SetParent(container) -- Esc > Options took it while the window was open
+win:Hide()
+ok(cmdPage:GetParent() == container, "doesn't take a page back from Esc > Options")
+
+printed = {}
+SlashCmdList.STANDINGORDERS("mail")
+ok(printed[1] and printed[1]:find("isn't loaded"), "/so mail says it isn't loaded")
+StandingOrdersDB.seen.SellAll.at = StandingOrdersDB.seen.Faves.at + 10
+StandingOrdersDB.order = "recent"
+tabs = SO.TabMods()
+ok(tabs[1].short == "Vendor", "tabs: most recently updated first")
+printed = {}
+SO.Status()
+ok(#printed == 1 + #SO.Mods(), "/so status prints one line per addon")
+SlashCmdList.STANDINGORDERS("help")
+ok(#printed > 5, "unknown command prints help")
+
+RESULT = table.concat(out, "\n")
+FAILURES = failures
