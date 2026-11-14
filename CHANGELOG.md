@@ -4,8 +4,11 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-14
+
 ### Added
 
 - **Standing Orders window** (`/so`, or Esc > Options > AddOns > Standing Orders): an Overview of every Standing Orders addon, installed or not, loaded or disabled, with its version and the hub's own.
 - **One tab per loaded addon** with that addon's own settings page; tabs sorted A-Z or most recently updated first, picked on the Overview.
 - `/so status` in chat; `/so command`, `/so vendor`, `/so mail` open a tab directly.
+
