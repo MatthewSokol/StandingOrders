@@ -16,6 +16,24 @@ local function Label(parent, text, font)
   return fs
 end
 
+local ICON = "Interface\\AddOns\\StandingOrders\\Icon"
+
+local function Icon(parent, size)
+  local t = parent:CreateTexture(nil, "ARTWORK")
+  t:SetTexture(ICON)
+  t:SetSize(size, size)
+  return t
+end
+
+-- A large title with the icon to its left; returns the icon (anchor what follows below it) and the title.
+local function Heading(parent, text, x, y)
+  local icon = Icon(parent, 32)
+  icon:SetPoint("TOPLEFT", x, y)
+  local title = Label(parent, text, "GameFontNormalLarge")
+  title:SetPoint("LEFT", icon, "RIGHT", 8, 0)
+  return icon, title
+end
+
 local function Later(fn)
   if C_Timer and C_Timer.After then C_Timer.After(0, fn) else fn() end
 end
@@ -118,11 +136,11 @@ end
 
 local function CreateOverview()
   overview = CreateFrame("Frame", nil, holder)
-  overview.title = Label(overview, "", "GameFontNormalLarge")
-  overview.title:SetPoint("TOPLEFT", 0, 0)
+  local icon
+  icon, overview.title = Heading(overview, "", 0, 0)
   local note = Label(overview, "Every Standing Orders addon, installed or not. Each loaded one has its own tab with the " ..
     "same settings as its page in Esc > Options > AddOns.")
-  note:SetPoint("TOPLEFT", overview.title, "BOTTOMLEFT", 0, -8)
+  note:SetPoint("TOPLEFT", icon, "BOTTOMLEFT", 0, -8)
   note:SetWidth(W - 80)
   local heads = { "Addon", "Status", "Version", "Version since" }
   for c = 1, 4 do Label(overview, heads[c], "GameFontDisableSmall"):SetPoint("TOPLEFT", COLS[c], -96) end
@@ -239,8 +257,9 @@ local function CreateWindow()
   local title = window.TitleText or Label(window, "", "GameFontHighlight")
   if not window.TitleText then title:SetPoint("TOP", 0, -5) end
   title:SetText(ns.NAME)
+  Icon(window, 16):SetPoint("RIGHT", title, "LEFT", -4, 0)
 
-  scroll = CreateFrame("ScrollFrame", "StandingOrdersScroll", window, "UIPanelScrollFrameTemplate")
+  scroll =CreateFrame("ScrollFrame", "StandingOrdersScroll", window, "UIPanelScrollFrameTemplate")
   scroll:SetPoint("TOPLEFT", 16, -64)
   scroll:SetPoint("BOTTOMRIGHT", -32, 12)
   holder = CreateFrame("Frame", nil, scroll)
@@ -280,11 +299,10 @@ end
 local function CreatePanel()
   local panel = CreateFrame("Frame")
   panel.name = ns.NAME
-  local title = Label(panel, ns.NAME, "GameFontNormalLarge")
-  title:SetPoint("TOPLEFT", 16, -16)
+  local icon = Heading(panel, ns.NAME, 16, -16)
   local note = Label(panel, "One window for every Standing Orders addon: which are installed, their versions, " ..
     "and a tab with each one's settings. Type /so to open it.")
-  note:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
+  note:SetPoint("TOPLEFT", icon, "BOTTOMLEFT", 0, -8)
   note:SetWidth(560)
   local open = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
   open:SetSize(200, 24)

@@ -6,7 +6,7 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ### Added
 
-- **Icon:** a sealed scroll of orders with a key, a coin and a letter, shown in the AddOns list and on the addon page.
+- **Icon:** a sealed scroll of orders with a key, a coin and a letter, shown in the AddOns list, the window title, the Overview and the Options page.
 
 ### Changed
 

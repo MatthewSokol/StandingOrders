@@ -43,6 +43,7 @@ function M:GetBottom() return 450 end
 function M:GetRegions() return end
 function M:GetChildren() return end
 function M:SetChecked(v) self._checked = v and true or false end
+function M:SetTexture(t) self._tex = t end
 function M:GetChecked() return self._checked end
 
 function CreateFrame(kind, name, parent, template)
@@ -134,6 +135,9 @@ ok(#tabs == 2 and tabs[1].short == "Quartermaster" and tabs[2].short == "Vendor"
 SlashCmdList.STANDINGORDERS("")
 local win = StandingOrdersFrame
 ok(win and win:IsShown(), "/so opens the window")
+local icons = 0
+for _, f in ipairs(frames) do if f._tex == "Interface\\AddOns\\StandingOrders\\Icon" then icons = icons + 1 end end
+ok(icons == 3, "icon on the window title, the Overview and the Options page")
 SlashCmdList.STANDINGORDERS("quartermaster")
 local holder = cmdPage:GetParent()
 ok(holder and holder ~= UIParent and cmdPage:IsShown(), "Quartermaster tab shows its Options page in the window")
