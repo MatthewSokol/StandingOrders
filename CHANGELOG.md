@@ -4,6 +4,10 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
+### Added
+
+- **Addon icons:** each addon's own icon (its TOC `IconTexture`) shows on its Overview row and its tab; the Overview tab shows the hub icon.
+
 ## [0.2.0] - 2026-11-15
 
 ### Added

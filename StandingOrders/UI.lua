@@ -93,17 +93,20 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Overview tab
 
-local COLS = { 0, 200, 380, 520 }
+local COLS = { 0, 230, 390, 510 }
 local rows = {}
 
 local function Row(i)
   if rows[i] then return rows[i] end
   local r = {}
   for c = 1, 4 do r[c] = Label(overview, "", c == 1 and "GameFontNormal" or "GameFontHighlight") end
+  r.icon = Icon(overview, 16)
   r.open = CreateFrame("Button", nil, overview, "UIPanelButtonTemplate")
   r.open:SetSize(60, 20)
   local y = -96 - i * 24
-  for c = 1, 4 do r[c]:SetPoint("TOPLEFT", COLS[c], y) end
+  r.icon:SetPoint("TOPLEFT", COLS[1], y + 2)
+  r[1]:SetPoint("TOPLEFT", COLS[1] + 20, y)
+  for c = 2, 4 do r[c]:SetPoint("TOPLEFT", COLS[c], y) end
   r.open:SetPoint("TOPLEFT", COLS[4] + 100, y + 3)
   rows[i] = r
   return r
@@ -116,6 +119,8 @@ local function RefreshOverview()
   for i, m in ipairs(mods) do
     local r = Row(i)
     r[1]:SetText(m.title)
+    r.icon:SetTexture(m.icon)
+    r.icon[m.icon and "Show" or "Hide"](r.icon)
     r[2]:SetText(ns.StatusText(m))
     r[3]:SetText(m.version or "")
     r[4]:SetText(m.seen and m.seen.at and date("%Y-%m-%d", m.seen.at) or "")
@@ -126,6 +131,7 @@ local function RefreshOverview()
   end
   for i = #mods + 1, #rows do
     for c = 1, 4 do rows[i][c]:Hide() end
+    rows[i].icon:Hide()
     rows[i].open:Hide()
   end
   overview.orderLabel:ClearAllPoints()
@@ -186,11 +192,21 @@ local function LayoutTabs()
     if not b then
       b = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
       b:SetHeight(22)
+      b.icon = Icon(b, 16)
+      b.icon:SetPoint("LEFT", 6, 0)
       tabButtons[i] = b
     end
     b:SetText(m == "overview" and "Overview" or m.short)
+    local icon = m == "overview" and ICON or m.icon
+    b.icon:SetTexture(icon)
+    b.icon[icon and "Show" or "Hide"](b.icon)
     local fs = b:GetFontString()
-    b:SetWidth(math.max(80, (fs and fs:GetStringWidth() or 0) + 24))
+    local pad = icon and 20 or 0 -- room for the icon, with the text centered in the rest
+    b:SetWidth(math.max(80, (fs and fs:GetStringWidth() or 0) + 24 + pad))
+    if fs then
+      fs:ClearAllPoints()
+      fs:SetPoint("CENTER", pad / 2, 0)
+    end
     b:ClearAllPoints()
     if prev then b:SetPoint("LEFT", prev, "RIGHT", 4, 0) else b:SetPoint("TOPLEFT", window, "TOPLEFT", 14, -30) end
     b:SetScript("OnClick", function() SO.Select(Key(m)) end)

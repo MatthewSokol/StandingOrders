@@ -75,7 +75,12 @@ C_AddOns = {
     if not a then return x, nil, nil, false, "MISSING" end
     return a[1], a[2], "", a[3], a[4]
   end,
-  GetAddOnMetadata = function(x, field) local a = Find(x); return a and field == "Version" and a[5] or nil end,
+  GetAddOnMetadata = function(x, field)
+    local a = Find(x)
+    if not a then return nil end
+    if field == "Version" then return a[5] end
+    if field == "IconTexture" and a[1] == "SellAll" then return "Interface\\AddOns\\SellAll\\Icon" end
+  end,
   IsAddOnLoaded = function(x) local a = Find(x); return a and a[3] or false end,
 }
 
@@ -135,9 +140,16 @@ ok(#tabs == 2 and tabs[1].short == "Quartermaster" and tabs[2].short == "Vendor"
 SlashCmdList.STANDINGORDERS("")
 local win = StandingOrdersFrame
 ok(win and win:IsShown(), "/so opens the window")
-local icons = 0
-for _, f in ipairs(frames) do if f._tex == "Interface\\AddOns\\StandingOrders\\Icon" then icons = icons + 1 end end
-ok(icons == 3, "icon on the window title, the Overview and the Options page")
+local function Count(path)
+  local n = 0
+  for _, f in ipairs(frames) do if f._tex == path and f._shown then n = n + 1 end end
+  return n
+end
+ok(Count("Interface\\AddOns\\StandingOrders\\Icon") == 4, "hub icon on the window title, Overview heading and tab, and the Options page")
+ok(Count("Interface\\AddOns\\SellAll\\Icon") == 2, "Vendor's own icon on its Overview row and its tab")
+local blank = 0
+for _, f in ipairs(frames) do if f._kind == "Texture" and f._shown and f._tex == nil then blank = blank + 1 end end
+ok(blank == 0, "no empty icon shown for addons without one")
 SlashCmdList.STANDINGORDERS("quartermaster")
 local holder = cmdPage:GetParent()
 ok(holder and holder ~= UIParent and cmdPage:IsShown(), "Quartermaster tab shows its Options page in the window")

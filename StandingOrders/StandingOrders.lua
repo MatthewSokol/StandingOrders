@@ -105,6 +105,8 @@ function SO.Mods()
     m.loaded = m.installed and IsLoaded(m.folder) and true or false
     m.reason = reason
     m.version = m.installed and ns.Version(m.folder) or nil
+    local icon = m.installed and GetMeta and GetMeta(m.folder, "IconTexture")
+    m.icon = icon ~= "" and icon or nil -- the addon's own ## IconTexture, shown on its row and tab
     m.seen = db and db.seen[m.folder]
   end
   return list
