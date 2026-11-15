@@ -1,12 +1,13 @@
 ## Interface: 16001
 ## Title: Standing Orders
-## Notes: One window for the Standing Orders suite: which addons are installed and their versions, and a tab with each one's settings.
+## Notes: One window for your Standing Orders addons: see which are installed and their versions, and change each one's settings from its own tab.
 ## Author: MatthewSokol
 ## Version: @project-version@
 ## OptionalDeps: StandingOrders_Quartermaster, StandingOrders_Vendor, StandingOrders_Mail, Faves, SellAll, MailAll, !Mechanic
 ## SavedVariables: StandingOrdersDB
 ## IconTexture: Interface\AddOns\StandingOrders\Icon
 ## Category: Inventory
+## X-Website: https://www.curseforge.com/wow/addons/standing-orders
 ## X-License: MIT
 
 StandingOrders.lua
