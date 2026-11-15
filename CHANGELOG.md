@@ -4,6 +4,8 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-15
+
 ### Added
 
 - **Icon:** a sealed scroll of orders with a key, a coin and a letter, shown in the AddOns list, the window title, the Overview and the Options page.
