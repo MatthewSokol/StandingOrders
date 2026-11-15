@@ -8,6 +8,7 @@
 ## IconTexture: Interface\AddOns\StandingOrders\Icon
 ## Category: Inventory
 ## X-Website: https://www.curseforge.com/wow/addons/standing-orders
+## X-Curse-Project-ID: 1806459
 ## X-License: MIT
 
 StandingOrders.lua
