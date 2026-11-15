@@ -5,7 +5,7 @@
 ## Version: @project-version@
 ## OptionalDeps: StandingOrders_Quartermaster, StandingOrders_Vendor, StandingOrders_Mail, Faves, SellAll, MailAll, !Mechanic
 ## SavedVariables: StandingOrdersDB
-## IconTexture: Interface\Icons\INV_Misc_Note_01
+## IconTexture: Interface\AddOns\StandingOrders\Icon
 ## Category: Inventory
 ## X-License: MIT
 

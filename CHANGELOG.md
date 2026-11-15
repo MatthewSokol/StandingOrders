@@ -4,6 +4,10 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
+### Added
+
+- **Icon:** a sealed scroll of orders with a key, a coin and a letter, shown in the AddOns list and on the addon page.
+
 ### Changed
 
 - **Suite renamed inside:** Command is now Standing Orders: Quartermaster (`/so quartermaster`). The hub finds Quartermaster, Vendor and Mail under their new `StandingOrders_<Name>` folders and still under the old Faves, SellAll and MailAll ones.
