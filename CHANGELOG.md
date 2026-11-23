@@ -4,6 +4,10 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
+### Fixed
+
+- **Custodian** (formerly Quartermaster) shows as one row and tab named Custodian, instead of "Quartermaster: not installed" plus an extra Custodian row. `/so custodian` opens its tab; older installs under the Quartermaster or Faves folders still work.
+
 ### Added
 
 - **`/so settings` and `/so options`** (and `/standingorders settings`/`options`) open the hub's settings: the tab order, on the Overview tab.

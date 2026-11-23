@@ -1,6 +1,6 @@
 # Standing Orders
 
-WoW **Forever** addon (interface 16001): the hub of the Standing Orders suite. The addon lives in `StandingOrders/`; `README.md` documents it. It shows which suite addons are installed (Quartermaster, Vendor and Mail: folders `StandingOrders_<Name>`, with the old Faves, SellAll and MailAll folders still accepted; plus any addon titled "Standing Orders: X") with versions, and gives each loaded one a tab with its own Options page.
+WoW **Forever** addon (interface 16001): the hub of the Standing Orders suite. The addon lives in `StandingOrders/`; `README.md` documents it. It shows which suite addons are installed (Custodian, Vendor and Mail: folders `StandingOrders_<Name>`, with the old StandingOrders_Quartermaster, Faves, SellAll and MailAll folders still accepted; plus any addon titled "Standing Orders: X") with versions, and gives each loaded one a tab with its own Options page.
 
 ## Workflow after every edit (always, without being asked)
 

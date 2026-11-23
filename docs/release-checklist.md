@@ -22,3 +22,9 @@ Standing list of everything the next release needs tested in game. Each unit of 
 - 2.2.3 `/standingorders settings` and `/standingorders options` do the same.
 - 2.2.4 With another addon's tab open, `/so settings` switches to the Overview tab.
 - 2.2.5 `/so help` names `/so settings`; `/so overview` still works.
+
+### 2.3 Custodian rename
+
+- 2.3.1 The Overview lists Custodian once, as installed and loaded, with its icon and version; no "Quartermaster" row.
+- 2.3.2 `/so custodian` opens Custodian's tab with its settings. Also auto validated.
+- 2.3.3 The Open button on Custodian's row opens its settings.

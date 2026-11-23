@@ -8,7 +8,7 @@ Standing Orders is a set of small addons that each work on their own. This hub g
 
 | Addon | What it does | Command |
 | --- | --- | --- |
-| [Standing Orders: Quartermaster](https://www.curseforge.com/wow/addons/standing-orders-quartermaster) | Mark items Junk, Mail, Confirm, Locked or Always on me, so they're never sold or mailed by accident | `/soq` |
+| [Standing Orders: Custodian](https://www.curseforge.com/projects/1806484) | Mark items Junk, Mail, Locked or Always on me, so they're never sold, destroyed or mailed by accident | `/soc` |
 | [Standing Orders: Vendor](https://www.curseforge.com/wow/addons/standing-orders-vendor) | Sell junk, or everything up to a quality you pick, with one click at any vendor | `/sov` |
 | [Standing Orders: Mail](https://www.curseforge.com/wow/addons/standing-orders-mail) | Mail the items you pick to your bank alt from any mailbox | `/som` |
 
@@ -23,7 +23,7 @@ Standing Orders is a set of small addons that each work on their own. This hub g
 ## How to use it
 
 - `/so` opens or closes the window. Esc closes it too. It's also under Esc > Options > AddOns > Standing Orders.
-- `/so quartermaster`, `/so vendor` or `/so mail` opens that addon's tab directly.
+- `/so custodian`, `/so vendor` or `/so mail` opens that addon's tab directly.
 - `/so status` lists the addons and their versions in chat.
 
 ## Game versions

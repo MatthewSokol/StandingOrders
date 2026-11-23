@@ -59,7 +59,7 @@ UIParent = New("Frame", "UIParent")
 
 local ADDONS = {
   { "StandingOrders", "Standing Orders", true, nil, "v0.1.0" },
-  { "StandingOrders_Quartermaster", "Standing Orders: Quartermaster", true, nil, "v1.2.0" },
+  { "StandingOrders_Custodian", "Standing Orders: Custodian", true, nil, "v1.2.0" },
   { "SellAll", "Standing Orders: Vendor", true, nil, "v1.1.0" },
   { "SOExtra", "Standing Orders: Extra", false, "DISABLED", "v0.0.1" },
   { "OtherAddon", "Something Else", true, nil, "1.0" },
@@ -116,17 +116,17 @@ local function Fire(event, ...)
 end
 
 Fire("ADDON_LOADED", "StandingOrders")
--- Standing Orders: Quartermaster registers its Options page at PLAYER_LOGIN, like the real one; Vendor registers none here.
+-- Standing Orders: Custodian registers its Options page at PLAYER_LOGIN, like the real one; Vendor registers none here.
 local cmdPage = CreateFrame("Frame")
-cmdPage.name = "Standing Orders: Quartermaster"
+cmdPage.name = "Standing Orders: Custodian"
 Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(cmdPage, cmdPage.name))
 cmdPage:Hide()
 Fire("PLAYER_LOGIN")
 
 local SO = StandingOrders
-ok(SO and ns.pages["Standing Orders: Quartermaster"] == cmdPage, "captures the Quartermaster Options page")
+ok(SO and ns.pages["Standing Orders: Custodian"] == cmdPage, "captures the Custodian Options page")
 ok(#categories == 2 and categories[2].name == "Standing Orders", "registers its own Options page")
-ok(StandingOrdersDB.seen.StandingOrders_Quartermaster and StandingOrdersDB.seen.StandingOrders_Quartermaster.version == "v1.2.0", "remembers versions seen")
+ok(StandingOrdersDB.seen.StandingOrders_Custodian and StandingOrdersDB.seen.StandingOrders_Custodian.version == "v1.2.0", "remembers versions seen")
 ok(StandingOrdersDB.seen.StandingOrders_Mail == nil, "nothing saved for an addon that isn't installed")
 
 local mods = {}
@@ -135,7 +135,7 @@ ok(mods.StandingOrders_Mail and not mods.StandingOrders_Mail.installed, "Mail: n
 ok(mods.SOExtra and mods.SOExtra.installed and not mods.SOExtra.loaded, "finds an unknown Standing Orders addon, disabled")
 ok(mods.OtherAddon == nil, "ignores other addons")
 local tabs = SO.TabMods()
-ok(#tabs == 2 and tabs[1].short == "Quartermaster" and tabs[2].short == "Vendor" and tabs[2].folder == "SellAll", "tabs: loaded addons only, A-Z; old Vendor folder still found")
+ok(#tabs == 2 and tabs[1].short == "Custodian" and tabs[2].short == "Vendor" and tabs[2].folder == "SellAll", "tabs: loaded addons only, A-Z; old Vendor folder still found")
 
 SlashCmdList.STANDINGORDERS("")
 local win = StandingOrdersFrame
@@ -150,17 +150,17 @@ ok(Count("Interface\\AddOns\\SellAll\\Icon") == 2, "Vendor's own icon on its Ove
 local blank = 0
 for _, f in ipairs(frames) do if f._kind == "Texture" and f._shown and f._tex == nil then blank = blank + 1 end end
 ok(blank == 0, "no empty icon shown for addons without one")
-SlashCmdList.STANDINGORDERS("quartermaster")
+SlashCmdList.STANDINGORDERS("custodian")
 local holder = cmdPage:GetParent()
-ok(holder and holder ~= UIParent and cmdPage:IsShown(), "Quartermaster tab shows its Options page in the window")
+ok(holder and holder ~= UIParent and cmdPage:IsShown(), "Custodian tab shows its Options page in the window")
 SlashCmdList.STANDINGORDERS("vendor")
 ok(cmdPage:GetParent() == nil and not cmdPage:IsShown(), "switching tabs gives the page back")
-SlashCmdList.STANDINGORDERS("quartermaster")
+SlashCmdList.STANDINGORDERS("custodian")
 win:Hide()
 ok(cmdPage:GetParent() == nil and not cmdPage:IsShown(), "closing the window gives the page back")
 local container = CreateFrame("Frame", "SettingsContainer")
 SlashCmdList.STANDINGORDERS("")
-SlashCmdList.STANDINGORDERS("quartermaster")
+SlashCmdList.STANDINGORDERS("custodian")
 cmdPage:SetParent(container) -- Esc > Options took it while the window was open
 win:Hide()
 ok(cmdPage:GetParent() == container, "doesn't take a page back from Esc > Options")
@@ -170,7 +170,7 @@ for _, word in ipairs({ "settings", "options", " Settings " }) do
   win:Hide()
   SlashCmdList.STANDINGORDERS(word)
   local closed = win:IsShown() and ns.ShownPage() == "overview"
-  SlashCmdList.STANDINGORDERS("quartermaster")
+  SlashCmdList.STANDINGORDERS("custodian")
   SlashCmdList.STANDINGORDERS(word)
   ok(closed and win:IsShown() and ns.ShownPage() == "overview", "/so " .. word .. " opens the settings (Overview tab), from closed and from another tab")
 end
@@ -179,7 +179,7 @@ win:Hide()
 printed = {}
 SlashCmdList.STANDINGORDERS("mail")
 ok(printed[1] and printed[1]:find("isn't loaded"), "/so mail says it isn't loaded")
-StandingOrdersDB.seen.SellAll.at = StandingOrdersDB.seen.StandingOrders_Quartermaster.at + 10
+StandingOrdersDB.seen.SellAll.at = StandingOrdersDB.seen.StandingOrders_Custodian.at + 10
 StandingOrdersDB.order = "recent"
 tabs = SO.TabMods()
 ok(tabs[1].short == "Vendor", "tabs: most recently updated first")
@@ -190,11 +190,15 @@ SlashCmdList.STANDINGORDERS("help")
 ok(#printed > 5, "unknown command prints help")
 
 local opened
-StandingOrdersQuartermaster = { OpenSettings = function(self) opened = self end }
+StandingOrdersCustodian = { OpenSettings = function(self) opened = self end }
 mods = {}
 for _, m in ipairs(SO.Mods()) do mods[m.folder] = m end
-mods.StandingOrders_Quartermaster.open()
-ok(opened == StandingOrdersQuartermaster, "opens settings through the new API global")
+mods.StandingOrders_Custodian.open()
+ok(opened == StandingOrdersCustodian, "opens settings through the new API global")
+StandingOrdersCustodian, opened = nil, nil
+StandingOrdersQuartermaster = { OpenSettings = function(self) opened = self end }
+mods.StandingOrders_Custodian.open()
+ok(opened == StandingOrdersQuartermaster, "opens Custodian through its Quartermaster-era global")
 SellAll = { OpenSettings = function(self) opened = self end }
 mods.SellAll.open()
 ok(opened == SellAll, "opens settings through the old API global")

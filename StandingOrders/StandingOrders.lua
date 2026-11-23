@@ -13,8 +13,8 @@ local PREFIX = ns.PREFIX
 -- The known suite members: folders and API globals, the current name first and the old one after it,
 -- so an install with either works. Any other installed addon titled "Standing Orders: X" is picked up too.
 local KNOWN = {
-  { short = "Quartermaster", folders = { "StandingOrders_Quartermaster", "Faves" },
-    globals = { "StandingOrdersQuartermaster", "Faves" }, method = "OpenSettings" },
+  { short = "Custodian", folders = { "StandingOrders_Custodian", "StandingOrders_Quartermaster", "Faves" },
+    globals = { "StandingOrdersCustodian", "StandingOrdersQuartermaster", "Faves" }, method = "OpenSettings" },
   { short = "Vendor", folders = { "StandingOrders_Vendor", "SellAll" },
     globals = { "StandingOrdersVendor", "SellAll" }, method = "OpenSettings" },
   { short = "Mail", folders = { "StandingOrders_Mail", "MailAll" },

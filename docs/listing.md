@@ -12,7 +12,7 @@ One window for your Standing Orders addons: see which are installed and their ve
 
 ## Keywords
 primary: standing orders
-secondary: settings, addon suite, quartermaster, vendor, mail
+secondary: settings, addon suite, custodian, vendor, mail
 
 ## Game versions
 Forever
