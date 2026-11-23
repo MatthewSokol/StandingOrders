@@ -1,0 +1,24 @@
+# Next release checklist
+
+Standing list of everything the next release needs tested in game. Each unit of work adds its own group under 2 when it starts. Rows: **auto validated** = proven by `node tools/run.js` (smoke test); otherwise you check it in game.
+
+## 1 Smoke (every release)
+
+- 1.1 `/so` opens and closes the window; Esc closes it.
+- 1.2 `/so status` lists every Standing Orders addon with its version.
+- 1.3 `/so settings` and `/so options` both open the settings (Overview tab, with the tab order). Also auto validated.
+- 1.4 Each loaded addon's tab shows its settings; switching tabs and closing the window give each page back to Esc > Options.
+
+## 2 Changes since the last release
+
+### 2.1 CurseForge project ID (PR #7)
+
+- 2.1.1 The addon still loads after a full restart (TOC change only).
+
+### 2.2 `settings` and `options` words
+
+- 2.2.1 `/so settings` opens the window on the Overview tab. Also auto validated.
+- 2.2.2 `/so options` does the same. Also auto validated.
+- 2.2.3 `/standingorders settings` and `/standingorders options` do the same.
+- 2.2.4 With another addon's tab open, `/so settings` switches to the Overview tab.
+- 2.2.5 `/so help` names `/so settings`; `/so overview` still works.

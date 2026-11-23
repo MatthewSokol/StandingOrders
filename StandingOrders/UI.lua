@@ -7,6 +7,7 @@ local SO = ns.SO
 local W, H = 720, 580
 local window, scroll, holder, overview, missing
 local tabs, tabButtons, shown, lastKey = {}, {}, nil, "overview"
+function ns.ShownPage() return shown == overview and "overview" or shown end -- for the smoke test
 local borrowed = {} -- [page frame] = its own parent (false for none)
 
 local function Label(parent, text, font)
@@ -346,11 +347,15 @@ end
 local function Help()
   ns.Print("Commands:")
   print("  /so - open or close the window")
+  print("  /so settings - the hub's settings (tab order), on the Overview tab")
   print("  /so status - which Standing Orders addons are installed, and their versions")
   for _, m in ipairs(SO.Mods()) do
     print(("  /so %s - open the %s tab%s"):format(m.short:lower(), m.short, m.loaded and "" or " (not loaded)"))
   end
 end
+
+-- Words that open the hub's settings. Its only setting, the tab order, is on the Overview tab.
+local SETTINGS_WORDS = { settings = true, options = true, overview = true }
 
 SLASH_STANDINGORDERS1 = "/so"
 SLASH_STANDINGORDERS2 = "/standingorders"
@@ -358,7 +363,7 @@ SlashCmdList.STANDINGORDERS = function(msg)
   local cmd = (msg or ""):lower():match("^%s*(.-)%s*$")
   if cmd == "" then return SO.Open() end
   if cmd == "status" then return SO.Status() end
-  if cmd == "overview" then return SO.Open("overview") end
+  if SETTINGS_WORDS[cmd] then return SO.Open("overview") end
   for _, m in ipairs(SO.Mods()) do
     if cmd == m.short:lower() or cmd == m.folder:lower() then
       if not m.loaded then return ns.Print("%s isn't loaded (%s).", m.title, ns.StatusText(m)) end

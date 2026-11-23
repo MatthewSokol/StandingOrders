@@ -4,6 +4,10 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
+### Added
+
+- **`/so settings` and `/so options`** (and `/standingorders settings`/`options`) open the hub's settings: the tab order, on the Overview tab.
+
 ## [0.3.0] - 2026-11-15
 
 ### Added

@@ -165,6 +165,17 @@ cmdPage:SetParent(container) -- Esc > Options took it while the window was open
 win:Hide()
 ok(cmdPage:GetParent() == container, "doesn't take a page back from Esc > Options")
 
+win:Hide()
+for _, word in ipairs({ "settings", "options", " Settings " }) do
+  win:Hide()
+  SlashCmdList.STANDINGORDERS(word)
+  local closed = win:IsShown() and ns.ShownPage() == "overview"
+  SlashCmdList.STANDINGORDERS("quartermaster")
+  SlashCmdList.STANDINGORDERS(word)
+  ok(closed and win:IsShown() and ns.ShownPage() == "overview", "/so " .. word .. " opens the settings (Overview tab), from closed and from another tab")
+end
+win:Hide()
+
 printed = {}
 SlashCmdList.STANDINGORDERS("mail")
 ok(printed[1] and printed[1]:find("isn't loaded"), "/so mail says it isn't loaded")
