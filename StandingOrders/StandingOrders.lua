@@ -44,6 +44,26 @@ function ns.Print(fmt, ...)
   print("|cff33bbffStanding Orders|r: " .. (select("#", ...) > 0 and fmt:format(...) or fmt))
 end
 
+-- Chat logging (wow-mod-dev ui.md §5): off, basic or verbose. ns.Log is for routine lines (basic) and
+-- debugging detail (verbose); command replies and warnings use ns.Print and always show. Only a choice
+-- the player made is saved (db.chatLog), so the default follows the build: basic on a dev build, off on a release.
+ns.LEVELS = { "off", "basic", "verbose" }
+local LEVEL = { off = 0, basic = 1, verbose = 2 }
+function ns.IsDevBuild()
+  local v = GetMeta and GetMeta(ADDON, "Version") or ""
+  return v == "" or v == "dev" or v:find("@project-version@", 1, true) ~= nil or v:find("%-g%x+") ~= nil
+    or v:find("dirty", 1, true) ~= nil
+end
+function ns.ChatLevel() return db and LEVEL[db.chatLog or ""] and db.chatLog or (ns.IsDevBuild() and "basic" or "off") end
+function ns.SetChatLevel(level)
+  if not LEVEL[level] then return false end
+  db.chatLog = level
+  return true
+end
+function ns.Log(level, fmt, ...)
+  if LEVEL[ns.ChatLevel()] >= LEVEL[level] then ns.Print(fmt, ...) end
+end
+
 local function StripColors(s)
   return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
 end
@@ -57,7 +77,10 @@ ns.pages = pages
 
 local function Capture(frame, name)
   name = type(name) == "string" and name or (type(frame) == "table" and frame.name)
-  if type(frame) == "table" and type(name) == "string" and name:sub(1, #PREFIX) == PREFIX then pages[name] = frame end
+  if type(frame) == "table" and type(name) == "string" and name:sub(1, #PREFIX) == PREFIX then
+    pages[name] = frame
+    ns.Log("verbose", "found the Options page of %s, for its tab.", name)
+  end
 end
 if Settings and Settings.RegisterCanvasLayoutCategory then
   hooksecurefunc(Settings, "RegisterCanvasLayoutCategory", Capture)
@@ -117,6 +140,7 @@ function ns.NoteVersions()
   for _, m in ipairs(SO.Mods()) do
     local s = db.seen[m.folder]
     if m.installed and (not s or s.version ~= m.version) then
+      if s then ns.Log("basic", "%s updated: %s to %s.", m.title, s.version or "?", m.version) end
       db.seen[m.folder] = { version = m.version, at = time(), previous = s and s.version }
     end
   end

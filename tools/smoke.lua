@@ -176,6 +176,40 @@ for _, word in ipairs({ "settings", "options", " Settings " }) do
 end
 win:Hide()
 
+-- Chat logging: off on a release build, basic on a dev build, explicit choices saved and winning.
+ok(ns.ChatLevel() == "off" and StandingOrdersDB.chatLog == nil, "chat logging: off on a release build, nothing saved")
+ADDONS[1][5] = "v0.3.0-2-gabc1234"
+ok(ns.ChatLevel() == "basic", "chat logging: basic on a dev build (git describe version)")
+ADDONS[1][5] = "@project-version@"
+ok(ns.ChatLevel() == "basic", "chat logging: basic with the unfilled version token")
+printed = {}
+ADDONS[3][5] = "v1.2.0"
+ns.NoteVersions()
+ok(#printed == 1 and printed[1]:find("Vendor updated: v1.1.0 to v1.2.0", 1, true), "basic: says when a member addon was updated")
+SlashCmdList.STANDINGORDERS("log off")
+printed = {}
+ADDONS[3][5] = "v1.3.0"
+ns.NoteVersions()
+ok(StandingOrdersDB.chatLog == "off" and #printed == 0, "/so log off: saved, and routine lines stop")
+printed = {}
+SlashCmdList.STANDINGORDERS("log")
+ok(printed[1] and printed[1]:find("Chat logging: off", 1, true), "/so log prints the current level")
+SlashCmdList.STANDINGORDERS("log loud")
+ok(StandingOrdersDB.chatLog == "off" and printed[2]:find("off, basic or verbose", 1, true), "/so log with a wrong word keeps the level and says the choices")
+SlashCmdList.STANDINGORDERS("log verbose")
+printed = {}
+ns.Log("verbose", "detail")
+ns.Log("basic", "routine")
+ok(#printed == 2, "verbose: shows basic and verbose lines")
+SlashCmdList.STANDINGORDERS("settings")
+local o = ns.ShownPage() == "overview" and ns.overview or {}
+ok(o.log and o.log.verbose:GetChecked() and not o.log.basic:GetChecked(), "Overview radios show the saved level")
+o.log.basic:Click()
+ok(StandingOrdersDB.chatLog == "basic" and o.log.basic:GetChecked() and not o.log.verbose:GetChecked(), "clicking a radio saves that level")
+ADDONS[1][5] = "v0.1.0"
+StandingOrdersDB.chatLog = nil
+win:Hide()
+
 printed = {}
 SlashCmdList.STANDINGORDERS("mail")
 ok(printed[1] and printed[1]:find("isn't loaded"), "/so mail says it isn't loaded")

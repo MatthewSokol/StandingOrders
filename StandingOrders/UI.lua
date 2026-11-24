@@ -139,10 +139,14 @@ local function RefreshOverview()
   overview.orderLabel:SetPoint("TOPLEFT", 0, -96 - (#mods + 1) * 24 - 16)
   overview.alpha:SetChecked(db.order ~= "recent")
   overview.recent:SetChecked(db.order == "recent")
+  local level = ns.ChatLevel()
+  for _, l in ipairs(ns.LEVELS) do overview.log[l]:SetChecked(l == level) end
+  overview.log.verbose[(ns.IsDevBuild() or level == "verbose") and "Show" or "Hide"](overview.log.verbose)
 end
 
 local function CreateOverview()
   overview = CreateFrame("Frame", nil, holder)
+  ns.overview = overview -- for the smoke test
   local icon
   icon, overview.title = Heading(overview, "", 0, 0)
   local note = Label(overview, "Every Standing Orders addon, installed or not. Each loaded one has its own tab with the " ..
@@ -153,19 +157,25 @@ local function CreateOverview()
   for c = 1, 4 do Label(overview, heads[c], "GameFontDisableSmall"):SetPoint("TOPLEFT", COLS[c], -96) end
 
   overview.orderLabel = Label(overview, "Tab order:", "GameFontNormal")
-  local function Radio(text, order, anchor)
+  local function Radio(text, anchor, gap, onClick)
     local b = CreateFrame("CheckButton", nil, overview, "UICheckButtonTemplate")
-    b:SetPoint("LEFT", anchor, "RIGHT", anchor == overview.orderLabel and 8 or 120, 0)
+    b:SetPoint("LEFT", anchor, "RIGHT", gap, 0)
     local label = b.Text or b.text
     label:SetText(text)
-    b:SetScript("OnClick", function()
-      ns.DB().order = order
-      SO.Refresh()
-    end)
+    b:SetScript("OnClick", function() onClick(); SO.Refresh() end)
     return b
   end
-  overview.alpha = Radio("A-Z", "alpha", overview.orderLabel)
-  overview.recent = Radio("Recently updated first", "recent", overview.alpha)
+  overview.alpha = Radio("A-Z", overview.orderLabel, 8, function() ns.DB().order = "alpha" end)
+  overview.recent = Radio("Recently updated first", overview.alpha, 120, function() ns.DB().order = "recent" end)
+  -- The hub's own chat logging; Verbose shows only on dev builds (or once chosen).
+  overview.logLabel = Label(overview, "Chat logging:", "GameFontNormal")
+  overview.logLabel:SetPoint("TOPLEFT", overview.orderLabel, "BOTTOMLEFT", 0, -20)
+  overview.log = {}
+  local anchor, gap = overview.logLabel, 8
+  for _, l in ipairs(ns.LEVELS) do
+    overview.log[l] = Radio(l:sub(1, 1):upper() .. l:sub(2), anchor, gap, function() ns.SetChatLevel(l) end)
+    anchor, gap = overview.log[l], 70
+  end
 end
 
 -- Shown on a tab whose addon is loaded but registered no Options page the hub could find.
@@ -349,6 +359,7 @@ local function Help()
   print("  /so - open or close the window")
   print("  /so settings - the hub's settings (tab order), on the Overview tab")
   print("  /so status - which Standing Orders addons are installed, and their versions")
+  print("  /so log off|basic|verbose - how much the hub says in chat (now: " .. ns.ChatLevel() .. ")")
   for _, m in ipairs(SO.Mods()) do
     print(("  /so %s - open the %s tab%s"):format(m.short:lower(), m.short, m.loaded and "" or " (not loaded)"))
   end
@@ -363,6 +374,13 @@ SlashCmdList.STANDINGORDERS = function(msg)
   local cmd = (msg or ""):lower():match("^%s*(.-)%s*$")
   if cmd == "" then return SO.Open() end
   if cmd == "status" then return SO.Status() end
+  local word, level = cmd:match("^(%S+)%s*(.-)$")
+  if word == "log" then
+    if level == "" then return ns.Print("Chat logging: %s.", ns.ChatLevel()) end
+    if not ns.SetChatLevel(level) then return ns.Print("Chat logging is off, basic or verbose: /so log basic.") end
+    ns.Print("Chat logging: %s.", level)
+    return SO.Refresh()
+  end
   if SETTINGS_WORDS[cmd] then return SO.Open("overview") end
   for _, m in ipairs(SO.Mods()) do
     if cmd == m.short:lower() or cmd == m.folder:lower() then
