@@ -79,6 +79,7 @@ C_AddOns = {
     local a = Find(x)
     if not a then return nil end
     if field == "Version" then return a[5] end
+    if field == "X-Dev-Build" then return a[6] end
     if field == "IconTexture" and a[1] == "SellAll" then return "Interface\\AddOns\\SellAll\\Icon" end
   end,
   IsAddOnLoaded = function(x) local a = Find(x); return a and a[3] or false end,
@@ -180,8 +181,18 @@ win:Hide()
 ok(ns.ChatLevel() == "off" and StandingOrdersDB.chatLog == nil, "chat logging: off on a release build, nothing saved")
 ADDONS[1][5] = "v0.3.0-2-gabc1234"
 ok(ns.ChatLevel() == "basic", "chat logging: basic on a dev build (git describe version)")
+for _, v in ipairs({ "@project-version@", "52dfde2", "candidate/v0.4.0", "v0.3.0-dirty", "dev", "" }) do
+  ADDONS[1][5] = v
+  ok(ns.ChatLevel() == "basic", "chat logging: basic on a dev build, version '" .. v .. "'")
+end
+for _, v in ipairs({ "v0.4.0", "0.4.0" }) do
+  ADDONS[1][5] = v
+  ok(ns.ChatLevel() == "off", "chat logging: off on a release, version '" .. v .. "'")
+end
+ADDONS[1][5], ADDONS[1][6] = "v0.4.0", "candidate/v0.4.0-1-gabc1234"
+ok(ns.ChatLevel() == "basic", "chat logging: basic when the TOC has X-Dev-Build")
+ADDONS[1][6] = nil
 ADDONS[1][5] = "@project-version@"
-ok(ns.ChatLevel() == "basic", "chat logging: basic with the unfilled version token")
 printed = {}
 ADDONS[3][5] = "v1.2.0"
 ns.NoteVersions()

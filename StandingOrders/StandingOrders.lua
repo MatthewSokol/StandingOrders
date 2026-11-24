@@ -50,8 +50,13 @@ end
 ns.LEVELS = { "off", "basic", "verbose" }
 local LEVEL = { off = 0, basic = 1, verbose = 2 }
 function ns.IsDevBuild()
+  if GetMeta and GetMeta(ADDON, "X-Dev-Build") then return true end -- stamped by an install script; never in release zips
   local v = GetMeta and GetMeta(ADDON, "Version") or ""
-  return v == "" or v == "dev" or v:find("@project-version@", 1, true) ~= nil or v:find("%-g%x+") ~= nil
+  return v == "" or v == "dev"
+    or v:find("@project-version@", 1, true) ~= nil -- unfilled token (plain find)
+    or v:find("%-g%x+") ~= nil                     -- v1.2.0-3-gabc1234
+    or v:find("^%x+$") ~= nil                      -- a bare hash, before the first tag
+    or v:find("candidate/", 1, true) ~= nil        -- installed exactly at a candidate tag
     or v:find("dirty", 1, true) ~= nil
 end
 function ns.ChatLevel() return db and LEVEL[db.chatLog or ""] and db.chatLog or (ns.IsDevBuild() and "basic" or "off") end
