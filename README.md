@@ -19,6 +19,7 @@ Standing Orders is a set of small addons that each work on their own. This hub g
 - **Overview:** every Standing Orders addon, installed or not, enabled or disabled, with its version and when you got that version. The hub's own version is in the header.
 - **One tab per addon** you have loaded, with the same settings as its page in Esc > Options > AddOns.
 - **Tab order you pick:** A-Z, or most recently updated first.
+- **Chat logging you pick:** off, basic or verbose, for the hub's own messages. It starts at off.
 - **Each addon's icon** on its row and tab.
 - **Nothing to set up:** install it next to the others and type `/so`.
 
@@ -45,8 +46,10 @@ Standing Orders is a set of small addons that each work on their own. This hub g
 ## How to use it
 
 - `/so` opens or closes the window. Esc closes it too. It's also under Esc > Options > AddOns > Standing Orders.
+- `/so settings` (or `/so options`) opens the hub's own settings on the Overview tab.
 - `/so custodian`, `/so vendor` or `/so mail` opens that addon's tab directly.
 - `/so status` lists the addons and their versions in chat.
+- `/so log off`, `/so log basic` or `/so log verbose` sets how much the hub says in chat; `/so log` shows the current level.
 
 ## Game versions
 
