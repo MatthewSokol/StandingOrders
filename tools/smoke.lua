@@ -302,8 +302,21 @@ ok(tabs[1].short == "Vendor", "tabs: most recently updated first")
 printed = {}
 SO.Status()
 ok(#printed == 1 + #SO.Mods(), "/so status prints one line per addon")
-SlashCmdList.STANDINGORDERS("help")
-ok(#printed > 5, "unknown command prints help")
+-- Bare command, help and unknown words (wow-mod-dev ui.md 6).
+win:Hide()
+SlashCmdList.STANDINGORDERS("")
+ok(win:IsShown(), "/so alone opens the window")
+win:Hide()
+for _, word in ipairs({ "help", "?", " HELP " }) do
+  printed = {}
+  SlashCmdList.STANDINGORDERS(word)
+  local all = table.concat(printed, " | ")
+  ok(#printed > 5 and all:find("/so settings", 1, true) and all:find("/so log", 1, true) and all:find("/so status", 1, true),
+    "/so " .. word .. " lists every command, settings first")
+end
+printed = {}
+SlashCmdList.STANDINGORDERS("frobnicate")
+ok(#printed == 1 and printed[1]:find("Unknown command 'frobnicate': /so help lists them.", 1, true), "an unknown word prints one line pointing to help")
 
 local opened
 StandingOrdersCustodian = { OpenSettings = function(self) opened = self end }

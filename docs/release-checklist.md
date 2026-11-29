@@ -10,6 +10,7 @@ Standing list of everything the next release needs tested in game. Each unit of 
 - 1.4 Each loaded addon's tab shows its settings; switching tabs and closing the window give each page back to Esc > Options.
 - 1.5 Chat logging: a fresh install starts at Off; your saved Basic or Verbose stays after updates. `/so log basic` and the Overview dropdown change it, and it stays after /reload. Level logic also auto validated.
 - 1.6 Listing: every bullet in "What makes Standing Orders different" is still true for this release (README and the CurseForge description).
+- 1.7 Bare command and help (sm-help): `/so` opens the window; `/so help` and `/so ?` list every command; `/so foo` prints one "Unknown command" line. Also auto validated.
 
 ## 2 Changes since the last release
 
@@ -57,3 +58,10 @@ Standing list of everything the next release needs tested in game. Each unit of 
 
 - 2.2.28.1 [beta] On the /so Overview, Tab order shows two radio buttons, A-Z and Recently updated first, with exactly one picked: the one you had before. Also auto validated.
 - 2.2.28.2 [backlog] Click the other label (not the button): it picks that one, the tabs re-sort, and it stays after /reload.
+
+### 2.2.16 Help and unknown words (#16)
+
+- 2.2.16.1 `/so help` lists every command, with `/so settings` near the top. Also auto validated.
+- 2.2.16.2 `/so ?` does the same. Also auto validated.
+- 2.2.16.3 `/so foo` prints only "Unknown command 'foo': /so help lists them." Also auto validated.
+- 2.2.16.4 `/so` alone still opens and closes the window.

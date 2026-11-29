@@ -437,7 +437,7 @@ end
 local function Help()
   ns.Print("Commands:")
   print("  /so - open or close the window")
-  print("  /so settings - the hub's settings (tab order), on the Overview tab")
+  print("  /so settings (or options) - the hub's settings (tab order, chat logging), on the Overview tab")
   print("  /so status - which Standing Orders addons are installed, and their versions")
   print("  /so log off|basic|verbose - how much the hub says in chat (now: " .. ns.ChatLevel() .. ")")
   print("  /so demo - a two-minute tour of the hub, with made-up addons (next, back, off)")
@@ -455,6 +455,7 @@ SLASH_STANDINGORDERS2 = "/standingorders"
 SlashCmdList.STANDINGORDERS = function(msg)
   local cmd = (msg or ""):lower():match("^%s*(.-)%s*$")
   if cmd == "" then return SO.Open() end
+  if cmd == "help" or cmd == "?" then return Help() end
   if cmd == "status" then return SO.Status() end
   local word, level = cmd:match("^(%S+)%s*(.-)$")
   if word == "demo" then return ns.Demo.Command(level) end
@@ -472,5 +473,5 @@ SlashCmdList.STANDINGORDERS = function(msg)
       return SO.Open(m.folder)
     end
   end
-  Help()
+  ns.Print("Unknown command '%s': /so help lists them.", cmd)
 end

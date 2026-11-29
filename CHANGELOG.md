@@ -7,6 +7,7 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 ### Changed
 
 - **Tab order:** A-Z and Recently updated first are now radio buttons, since you pick one or the other. Your saved choice stays.
+- **`/so help`** (or `/so ?`) lists the commands. A word `/so` doesn't know now prints one line pointing to `/so help`, instead of the whole list.
 
 ### Added
 
