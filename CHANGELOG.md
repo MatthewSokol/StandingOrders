@@ -6,7 +6,7 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ### Added
 
-- **Chat logging:** `/so log off|basic|verbose` and Chat logging buttons on the Overview tab set how much the hub says in chat. Basic notes when a Standing Orders addon was updated; verbose adds which Options pages it found. Off by default in releases, basic in dev builds; command replies always show.
+- **Chat logging:** `/so log off|basic|verbose` and a Chat logging dropdown on the Overview tab set how much the hub says in chat. Basic notes when a Standing Orders addon was updated; verbose adds which Options pages it found. A fresh install starts at off, and a level you choose is never reset; a dev install that already showed basic keeps it. Command replies always show.
 
 ### Fixed
 

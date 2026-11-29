@@ -8,7 +8,7 @@ Standing list of everything the next release needs tested in game. Each unit of 
 - 1.2 `/so status` lists every Standing Orders addon with its version.
 - 1.3 `/so settings` and `/so options` both open the settings (Overview tab, with the tab order). Also auto validated.
 - 1.4 Each loaded addon's tab shows its settings; switching tabs and closing the window give each page back to Esc > Options.
-- 1.5 Chat logging: the release zip starts at off, a dev install at basic; `/so log basic` and the Overview buttons change it, and it stays after /reload. Level logic also auto validated.
+- 1.5 Chat logging: a fresh install starts at Off; your saved Basic or Verbose stays after updates. `/so log basic` and the Overview dropdown change it, and it stays after /reload. Level logic also auto validated.
 
 ## 2 Changes since the last release
 
@@ -32,8 +32,8 @@ Standing list of everything the next release needs tested in game. Each unit of 
 
 ### 2.4 Chat logging
 
-- 2.4.1 `/so log` says the current level (basic on this dev install). Also auto validated.
-- 2.4.2 `/so log off`, then `/so log verbose`: each says the new level; the Overview's Chat logging buttons follow. Also auto validated.
-- 2.4.3 Click Basic on the Overview: the button sticks after /reload.
+- 2.4.1 `/so log` says the current level: your saved one, or basic if this dev install had none saved (one-time upgrade). Also auto validated.
+- 2.4.2 `/so log off`, then `/so log verbose`: each says the new level; the Overview's Chat logging dropdown follows. Also auto validated.
+- 2.4.3 Pick Basic in the Overview dropdown (it offers Off, Basic, Verbose on this dev install): it sticks after /reload.
 - 2.4.4 At verbose, a /reload prints which Options pages the hub found.
 - 2.4.5 `/so status` and `/so help` still print at off.

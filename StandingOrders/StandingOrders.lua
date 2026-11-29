@@ -45,21 +45,29 @@ function ns.Print(fmt, ...)
 end
 
 -- Chat logging (wow-mod-dev ui.md §5): off, basic or verbose. ns.Log is for routine lines (basic) and
--- debugging detail (verbose); command replies and warnings use ns.Print and always show. Only a choice
--- the player made is saved (db.chatLog), so the default follows the build: basic on a dev build, off on a release.
+-- debugging detail (verbose); command replies and warnings use ns.Print and always show. Off unless the
+-- player chose a level (db.chatLog); a saved choice is never reset or overwritten.
 ns.LEVELS = { "off", "basic", "verbose" }
 local LEVEL = { off = 0, basic = 1, verbose = 2 }
 function ns.IsDevBuild()
   if GetMeta and GetMeta(ADDON, "X-Dev-Build") then return true end -- stamped by an install script; never in release zips
   local v = GetMeta and GetMeta(ADDON, "Version") or ""
-  return v == "" or v == "dev"
-    or v:find("@project-version@", 1, true) ~= nil -- unfilled token (plain find)
-    or v:find("%-g%x+") ~= nil                     -- v1.2.0-3-gabc1234
-    or v:find("^%x+$") ~= nil                      -- a bare hash, before the first tag
-    or v:find("candidate/", 1, true) ~= nil        -- installed exactly at a candidate tag
-    or v:find("dirty", 1, true) ~= nil
+  -- Only a clean release tag (1.2.0 or v1.2.0) is a release. Describe output, a bare hash, candidate/...,
+  -- dev, "" and the unfilled @project-version@ are all dev builds.
+  return v:match("^v?%d+%.%d+%.%d+$") == nil
 end
-function ns.ChatLevel() return db and LEVEL[db.chatLog or ""] and db.chatLog or (ns.IsDevBuild() and "basic" or "off") end
+-- Once, at ADDON_LOADED: a dev install with no saved choice keeps the basic it showed under the old default.
+function ns.MigrateChatLevel()
+  if db.chatLogMigrated then return end
+  if db.chatLog == nil and ns.IsDevBuild() then db.chatLog = "basic" end
+  db.chatLogMigrated = true
+end
+function ns.ChatLevel() return db and LEVEL[db.chatLog or ""] and db.chatLog or "off" end
+-- The levels the dropdown offers: Verbose only on dev builds, or once chosen.
+function ns.ChatLevelsOffered()
+  if ns.IsDevBuild() or ns.ChatLevel() == "verbose" then return ns.LEVELS end
+  return { "off", "basic" }
+end
 function ns.SetChatLevel(level)
   if not LEVEL[level] then return false end
   db.chatLog = level
@@ -191,6 +199,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
     db = StandingOrdersDB
     db.seen = db.seen or {} -- [folder] = { version, at, previous }
     if db.order ~= "recent" then db.order = "alpha" end
+    ns.MigrateChatLevel()
   elseif event == "PLAYER_LOGIN" then
     ns.NoteVersions()
     if ns.OnLogin then ns.OnLogin() end

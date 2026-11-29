@@ -48,6 +48,7 @@ function M:GetChecked() return self._checked end
 
 function CreateFrame(kind, name, parent, template)
   local f = New(kind, name, parent)
+  f._template = template
   if kind == "CheckButton" then f.Text = New("FontString", nil, f) end
   if kind == "Frame" and template == nil and parent == nil then f._shown = true end
   return f
@@ -97,6 +98,13 @@ Settings = {
   RegisterAddOnCategory = function(c) categories[#categories + 1] = c end,
 }
 C_Timer = { After = function(_, fn) fn() end }
+dropdownItems = {}
+function UIDropDownMenu_SetWidth() end
+function UIDropDownMenu_Initialize(dd, fn) dd._init = fn end
+function UIDropDownMenu_CreateInfo() return {} end
+function UIDropDownMenu_AddButton(info) dropdownItems[#dropdownItems + 1] = info end
+function UIDropDownMenu_SetText(dd, t) dd._ddText = t end
+function CloseDropDownMenus() end
 time, date = os.time, os.date
 tinsert = table.insert
 UISpecialFrames, SlashCmdList = {}, {}
@@ -177,22 +185,36 @@ for _, word in ipairs({ "settings", "options", " Settings " }) do
 end
 win:Hide()
 
--- Chat logging: off on a release build, basic on a dev build, explicit choices saved and winning.
-ok(ns.ChatLevel() == "off" and StandingOrdersDB.chatLog == nil, "chat logging: off on a release build, nothing saved")
-ADDONS[1][5] = "v0.3.0-2-gabc1234"
-ok(ns.ChatLevel() == "basic", "chat logging: basic on a dev build (git describe version)")
-for _, v in ipairs({ "@project-version@", "52dfde2", "candidate/v0.4.0", "v0.3.0-dirty", "dev", "" }) do
+-- Chat logging: off on every build unless chosen; a dev install keeps the basic it had, once; choices never reset.
+local db = StandingOrdersDB
+ok(ns.ChatLevel() == "off" and db.chatLog == nil and db.chatLogMigrated, "chat logging: a fresh release install starts at off, nothing saved")
+for _, v in ipairs({ "v0.3.0-2-gabc1234", "@project-version@", "52dfde2", "candidate/v0.4.0", "v0.3.0-dirty", "dev", "" }) do
   ADDONS[1][5] = v
-  ok(ns.ChatLevel() == "basic", "chat logging: basic on a dev build, version '" .. v .. "'")
+  ok(ns.IsDevBuild() and ns.ChatLevel() == "off", "dev build, still off by default: version '" .. v .. "'")
 end
 for _, v in ipairs({ "v0.4.0", "0.4.0" }) do
   ADDONS[1][5] = v
-  ok(ns.ChatLevel() == "off", "chat logging: off on a release, version '" .. v .. "'")
+  ok(not ns.IsDevBuild(), "release build: version '" .. v .. "'")
 end
-ADDONS[1][5], ADDONS[1][6] = "v0.4.0", "candidate/v0.4.0-1-gabc1234"
-ok(ns.ChatLevel() == "basic", "chat logging: basic when the TOC has X-Dev-Build")
+ADDONS[1][6] = "candidate/v0.4.0-1-gabc1234"
+ok(ns.IsDevBuild(), "dev build: a release version with X-Dev-Build in the TOC")
 ADDONS[1][6] = nil
-ADDONS[1][5] = "@project-version@"
+-- The one-time upgrade from the old dev-build default.
+ADDONS[1][5] = "candidate/v0.3.0-3-g52dfde2"
+db.chatLog, db.chatLogMigrated = nil, nil
+ns.MigrateChatLevel()
+ok(db.chatLog == "basic" and db.chatLogMigrated, "upgrade: a dev install with no choice saved keeps basic")
+db.chatLog = nil
+ns.MigrateChatLevel()
+ok(db.chatLog == nil and ns.ChatLevel() == "off", "upgrade runs only once")
+db.chatLog, db.chatLogMigrated = "verbose", nil
+ns.MigrateChatLevel()
+ok(db.chatLog == "verbose", "upgrade never overwrites a saved verbose")
+ADDONS[1][5] = "v0.4.0"
+db.chatLog, db.chatLogMigrated = nil, nil
+ns.MigrateChatLevel()
+ok(db.chatLog == nil and ns.ChatLevel() == "off", "upgrade leaves a release install at off")
+SlashCmdList.STANDINGORDERS("log basic")
 printed = {}
 ADDONS[3][5] = "v1.2.0"
 ns.NoteVersions()
@@ -201,24 +223,37 @@ SlashCmdList.STANDINGORDERS("log off")
 printed = {}
 ADDONS[3][5] = "v1.3.0"
 ns.NoteVersions()
-ok(StandingOrdersDB.chatLog == "off" and #printed == 0, "/so log off: saved, and routine lines stop")
+ok(db.chatLog == "off" and #printed == 0, "/so log off: saved, and routine lines stop")
 printed = {}
 SlashCmdList.STANDINGORDERS("log")
 ok(printed[1] and printed[1]:find("Chat logging: off", 1, true), "/so log prints the current level")
 SlashCmdList.STANDINGORDERS("log loud")
-ok(StandingOrdersDB.chatLog == "off" and printed[2]:find("off, basic or verbose", 1, true), "/so log with a wrong word keeps the level and says the choices")
+ok(db.chatLog == "off" and printed[2]:find("off, basic or verbose", 1, true), "/so log with a wrong word keeps the level and says the choices")
 SlashCmdList.STANDINGORDERS("log verbose")
 printed = {}
 ns.Log("verbose", "detail")
 ns.Log("basic", "routine")
 ok(#printed == 2, "verbose: shows basic and verbose lines")
+-- The Overview dropdown.
 SlashCmdList.STANDINGORDERS("settings")
-local o = ns.ShownPage() == "overview" and ns.overview or {}
-ok(o.log and o.log.verbose:GetChecked() and not o.log.basic:GetChecked(), "Overview radios show the saved level")
-o.log.basic:Click()
-ok(StandingOrdersDB.chatLog == "basic" and o.log.basic:GetChecked() and not o.log.verbose:GetChecked(), "clicking a radio saves that level")
+local dd = ns.ShownPage() == "overview" and ns.overview.log
+local function Menu()
+  local items = {}
+  dropdownItems = items
+  dd._init(dd, 1)
+  return items
+end
+ok(dd and dd._kind == "Frame" and dd._template == "UIDropDownMenuTemplate", "chat logging is a dropdown")
+ok(dd._ddText == "Verbose", "the dropdown shows the saved level")
+local items = Menu()
+ok(#items == 3 and items[3].checked, "release build with verbose chosen: Off, Basic, Verbose, Verbose ticked")
+items[2].func(nil, items[2].arg1)
+ok(db.chatLog == "basic" and dd._ddText == "Basic", "picking Basic saves it and the dropdown shows it")
+ok(#Menu() == 2, "release build: Verbose isn't offered")
+ADDONS[1][5] = "candidate/v0.3.0-3-g52dfde2"
+ok(#Menu() == 3, "dev build: Verbose is offered")
 ADDONS[1][5] = "v0.1.0"
-StandingOrdersDB.chatLog = nil
+db.chatLog = nil
 win:Hide()
 
 printed = {}

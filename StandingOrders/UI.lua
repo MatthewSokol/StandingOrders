@@ -113,6 +113,8 @@ local function Row(i)
   return r
 end
 
+local function LevelText(l) return l:sub(1, 1):upper() .. l:sub(2) end -- "basic" -> "Basic"
+
 local function RefreshOverview()
   local db = ns.DB()
   overview.title:SetText(("%s %s"):format(ns.NAME, ns.Version(ADDON)))
@@ -139,9 +141,7 @@ local function RefreshOverview()
   overview.orderLabel:SetPoint("TOPLEFT", 0, -96 - (#mods + 1) * 24 - 16)
   overview.alpha:SetChecked(db.order ~= "recent")
   overview.recent:SetChecked(db.order == "recent")
-  local level = ns.ChatLevel()
-  for _, l in ipairs(ns.LEVELS) do overview.log[l]:SetChecked(l == level) end
-  overview.log.verbose[(ns.IsDevBuild() or level == "verbose") and "Show" or "Hide"](overview.log.verbose)
+  UIDropDownMenu_SetText(overview.log, LevelText(ns.ChatLevel()))
 end
 
 local function CreateOverview()
@@ -170,12 +170,18 @@ local function CreateOverview()
   -- The hub's own chat logging; Verbose shows only on dev builds (or once chosen).
   overview.logLabel = Label(overview, "Chat logging:", "GameFontNormal")
   overview.logLabel:SetPoint("TOPLEFT", overview.orderLabel, "BOTTOMLEFT", 0, -20)
-  overview.log = {}
-  local anchor, gap = overview.logLabel, 8
-  for _, l in ipairs(ns.LEVELS) do
-    overview.log[l] = Radio(l:sub(1, 1):upper() .. l:sub(2), anchor, gap, function() ns.SetChatLevel(l) end)
-    anchor, gap = overview.log[l], 70
-  end
+  local dd = CreateFrame("Frame", "StandingOrdersChatLogDropDown", overview, "UIDropDownMenuTemplate")
+  dd:SetPoint("LEFT", overview.logLabel, "RIGHT", -8, -2)
+  UIDropDownMenu_SetWidth(dd, 110)
+  UIDropDownMenu_Initialize(dd, function(_, level)
+    for _, l in ipairs(ns.ChatLevelsOffered()) do
+      local info = UIDropDownMenu_CreateInfo()
+      info.text, info.arg1, info.checked = LevelText(l), l, ns.ChatLevel() == l
+      info.func = function(_, v) ns.SetChatLevel(v); CloseDropDownMenus(); SO.Refresh() end
+      UIDropDownMenu_AddButton(info, level)
+    end
+  end)
+  overview.log = dd
 end
 
 -- Shown on a tab whose addon is loaded but registered no Options page the hub could find.
