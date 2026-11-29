@@ -52,9 +52,11 @@ local LEVEL = { off = 0, basic = 1, verbose = 2 }
 function ns.IsDevBuild()
   if GetMeta and GetMeta(ADDON, "X-Dev-Build") then return true end -- stamped by an install script; never in release zips
   local v = GetMeta and GetMeta(ADDON, "Version") or ""
-  -- Only a clean release tag (1.2.0 or v1.2.0) is a release. Describe output, a bare hash, candidate/...,
-  -- dev, "" and the unfilled @project-version@ are all dev builds.
-  return v:match("^v?%d+%.%d+%.%d+$") == nil
+  -- Only a clean release tag is a release: 1.2.0, v1.2.0, or a published test tag v1.2.0-beta1 (alpha, beta, rc).
+  -- Describe output, a bare hash, candidate/..., dev, "" and the unfilled @project-version@ are all dev builds.
+  local core, pre = v:match("^v?(%d+%.%d+%.%d+)(.*)$")
+  if not core then return true end
+  return not (pre == "" or pre:match("^%-alpha%d*$") or pre:match("^%-beta%d*$") or pre:match("^%-rc%d*$"))
 end
 -- Once, at ADDON_LOADED: a dev install with no saved choice keeps the basic it showed under the old default.
 function ns.MigrateChatLevel()

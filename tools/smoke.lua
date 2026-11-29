@@ -192,7 +192,11 @@ for _, v in ipairs({ "v0.3.0-2-gabc1234", "@project-version@", "52dfde2", "candi
   ADDONS[1][5] = v
   ok(ns.IsDevBuild() and ns.ChatLevel() == "off", "dev build, still off by default: version '" .. v .. "'")
 end
-for _, v in ipairs({ "v0.4.0", "0.4.0" }) do
+for _, v in ipairs({ "v0.4.0-dirty", "v0.4.0-beta1-dirty", "v0.4.0-beta1-2-gabc1234" }) do
+  ADDONS[1][5] = v
+  ok(ns.IsDevBuild(), "dev build: version '" .. v .. "'")
+end
+for _, v in ipairs({ "v0.4.0", "0.4.0", "v0.1.0-beta1", "v0.1.0-alpha", "0.1.0-rc2" }) do
   ADDONS[1][5] = v
   ok(not ns.IsDevBuild(), "release build: version '" .. v .. "'")
 end
