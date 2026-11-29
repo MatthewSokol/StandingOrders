@@ -14,6 +14,13 @@ Standing Orders is a set of small addons that each work on their own. This hub g
 
 ![Every Standing Orders addon in one list: loaded or not, its version, and when you got it.](docs/screenshots/overview.png)
 
+## What makes Standing Orders different
+
+- **One set of marks for selling and mailing:** mark an item once in Custodian. Vendor sells what you marked Junk, Mail sends what you marked Mail, and both skip what you protected.
+- **Every member in one window:** which Standing Orders addons you have, their versions and the day you got each, with any one's settings a tab away.
+- **The real settings, not a copy:** each tab is the addon's own Options page, so a change made here is the same change as in Esc > Options.
+- **Small pieces, nothing forced:** each addon works on its own, and the hub changes nothing in them. Install only the ones you want.
+
 ## Features
 
 - **Overview:** every Standing Orders addon, installed or not, enabled or disabled, with its version and when you got that version. The hub's own version is in the header.
@@ -23,12 +30,6 @@ Standing Orders is a set of small addons that each work on their own. This hub g
 - **Each addon's icon** on its row and tab.
 - **Nothing to set up:** install it next to the others and type `/so`.
 - **A two-minute tour** (`/so demo`) with made-up addons, and a short What's new after each update.
-
-## What makes Standing Orders different
-
-- **The real settings, not a copy:** each tab shows the addon's own Options page, so a change made here is the same change as in Esc > Options.
-- **Nothing to break:** it changes nothing in the other addons, and needs none of them. Install only the ones you want.
-- **Know what you're running:** each addon's version and the day you got it, so you can tell when one updated.
 
 ## Screenshots
 

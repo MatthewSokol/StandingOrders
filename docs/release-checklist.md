@@ -9,6 +9,7 @@ Standing list of everything the next release needs tested in game. Each unit of 
 - 1.3 `/so settings` and `/so options` both open the settings (Overview tab, with the tab order). Also auto validated.
 - 1.4 Each loaded addon's tab shows its settings; switching tabs and closing the window give each page back to Esc > Options.
 - 1.5 Chat logging: a fresh install starts at Off; your saved Basic or Verbose stays after updates. `/so log basic` and the Overview dropdown change it, and it stays after /reload. Level logic also auto validated.
+- 1.6 Listing: every bullet in "What makes Standing Orders different" is still true for this release (README and the CurseForge description).
 
 ## 2 Changes since the last release
 
