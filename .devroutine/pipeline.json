@@ -2,18 +2,49 @@
   "$doc": "dev-routine pipeline. Stages run in the repo root. Placeholders: {skill} {skills} {root} {version} {out}.",
   "type": "wow-addon",
   "mode": "github",
-  "tags": { "candidate": "candidate/v{version}", "pushCandidate": false, "release": "v{version}" },
+  "tags": {
+    "candidate": "candidate/v{version}",
+    "pushCandidate": false,
+    "release": "v{version}"
+  },
   "versionFiles": [],
   "stages": {
-    "setup": ["cd tools && npm ci"],
-    "check": ["node tools/run.js check"],
-    "test": ["node tools/run.js smoke"],
-    "tryout": ["powershell -ExecutionPolicy Bypass -File install.ps1"],
-    "verify": ["node {skills}/wow-mod-dev/scripts/install.js StandingOrders --verify --flavor _forever_"],
-    "changeTests": ["node tools/run.js"]
+    "setup": [
+      "cd tools && npm ci"
+    ],
+    "check": [
+      "node tools/run.js check"
+    ],
+    "test": [
+      "node tools/run.js smoke"
+    ],
+    "tryout": [
+      "powershell -ExecutionPolicy Bypass -File install.ps1"
+    ],
+    "verify": [
+      "node {skills}/wow-mod-dev/scripts/install.js StandingOrders --verify --flavor _forever_"
+    ],
+    "changeTests": [
+      "node tools/run.js"
+    ],
+    "package": [
+      "powershell -ExecutionPolicy Bypass -File release.ps1 -Version {version}"
+    ],
+    "verifyPackage": [
+      "powershell -ExecutionPolicy Bypass -File tools/verify-zip.ps1 dist/StandingOrders-{version}.zip"
+    ]
   },
   "intake": [
-    { "name": "GitHub issues and comments", "kind": "github" },
-    { "name": "Backlog", "kind": "backlog" }
+    {
+      "name": "GitHub issues and comments",
+      "kind": "github"
+    },
+    {
+      "name": "Backlog",
+      "kind": "backlog"
+    }
+  ],
+  "artifacts": [
+    "dist/StandingOrders-*.zip"
   ]
 }
