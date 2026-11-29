@@ -4,6 +4,11 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
+### Changed
+
+- **Real tabs:** the window's tabs are the game's own tabs, with the open one raised, instead of buttons.
+- **Cleaner versions:** the Overview and header show `1.2.0`, `0.1.0-beta1`, or `1.2.0 dev` for an in-between build, instead of the raw git description. `/so status` shows the raw version after the short one.
+
 ## [0.1.0] - 2026-11-29
 
 First release.

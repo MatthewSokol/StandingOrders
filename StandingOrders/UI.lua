@@ -117,7 +117,7 @@ local function LevelText(l) return l:sub(1, 1):upper() .. l:sub(2) end -- "basic
 
 local function RefreshOverview()
   local db = ns.DB()
-  overview.title:SetText(("%s %s"):format(ns.NAME, ns.Version(ADDON)))
+  overview.title:SetText(("%s %s"):format(ns.NAME, ns.ShortVersion(ns.Version(ADDON))))
   local mods = SO.Mods()
   for i, m in ipairs(mods) do
     local r = Row(i)
@@ -125,7 +125,7 @@ local function RefreshOverview()
     r.icon:SetTexture(m.icon)
     r.icon[m.icon and "Show" or "Hide"](r.icon)
     r[2]:SetText(ns.StatusText(m))
-    r[3]:SetText(m.version or "")
+    r[3]:SetText(ns.ShortVersion(m.version) or "")
     r[4]:SetText(m.seen and m.seen.at and date("%Y-%m-%d", m.seen.at) or "")
     r.open:SetText("Open")
     r.open[m.loaded and "Show" or "Hide"](r.open)
@@ -200,6 +200,27 @@ end
 
 local function Key(m) return m == "overview" and "overview" or m.folder end
 
+-- The tabs are the client's own top tabs (PanelTopTabButtonTemplate on Forever, TabButtonTemplate on older
+-- clients). A client with neither gets plain buttons. A template is there when the button has its Left art.
+local TAB_TEMPLATES = { "PanelTopTabButtonTemplate", "TabButtonTemplate" }
+local tabTemplate -- the one that worked, or false for plain buttons
+
+local function NewTab()
+  if tabTemplate == nil then
+    for _, t in ipairs(TAB_TEMPLATES) do
+      local b = CreateFrame("Button", nil, window, t)
+      if b.Left and PanelTemplates_TabResize then tabTemplate = t; return b end
+      b:Hide()
+    end
+    tabTemplate = false
+  end
+  if tabTemplate then return CreateFrame("Button", nil, window, tabTemplate) end
+  local b = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
+  b:SetHeight(22)
+  return b
+end
+ns.TabTemplate = function() return tabTemplate end -- for the smoke test
+
 local function LayoutTabs()
   tabs = { "overview" }
   for _, m in ipairs(SO.TabMods()) do tabs[#tabs + 1] = m end
@@ -207,25 +228,31 @@ local function LayoutTabs()
   for i, m in ipairs(tabs) do
     local b = tabButtons[i]
     if not b then
-      b = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
-      b:SetHeight(22)
+      b = NewTab()
       b.icon = Icon(b, 16)
-      b.icon:SetPoint("LEFT", 6, 0)
       tabButtons[i] = b
     end
     b:SetText(m == "overview" and "Overview" or m.short)
     local icon = m == "overview" and ICON or m.icon
     b.icon:SetTexture(icon)
     b.icon[icon and "Show" or "Hide"](b.icon)
-    local fs = b:GetFontString()
-    local pad = icon and 20 or 0 -- room for the icon, with the text centered in the rest
-    b:SetWidth(math.max(80, (fs and fs:GetStringWidth() or 0) + 24 + pad))
-    if fs then
+    local fs = b.Text or b:GetFontString()
+    local pad = icon and 20 or 0 -- room for the icon, which sits just left of the text
+    b.icon:ClearAllPoints()
+    if fs then b.icon:SetPoint("RIGHT", fs, "LEFT", -4, 0) end
+    b.selectedTextX, b.deselectedTextX = pad / 2, pad / 2 -- tab mixins re-center the text on select
+    if tabTemplate then
+      PanelTemplates_TabResize(b, 4 + pad)
+    else
+      b:SetWidth(math.max(80, (fs and fs:GetStringWidth() or 0) + 24 + pad))
+    end
+    if fs and not tabTemplate then -- a tab template places its own text (selected tabs sit lower)
       fs:ClearAllPoints()
       fs:SetPoint("CENTER", pad / 2, 0)
     end
     b:ClearAllPoints()
-    if prev then b:SetPoint("LEFT", prev, "RIGHT", 4, 0) else b:SetPoint("TOPLEFT", window, "TOPLEFT", 14, -30) end
+    if prev then b:SetPoint("LEFT", prev, "RIGHT", tabTemplate and -6 or 4, 0)
+    else b:SetPoint("TOPLEFT", window, "TOPLEFT", 12, tabTemplate and -24 or -30) end
     b:SetScript("OnClick", function() SO.Select(Key(m)) end)
     b:Show()
     prev = b
@@ -258,7 +285,9 @@ function SO.Select(key)
   lastKey = Key(mod)
   for i, m in ipairs(tabs) do
     local b = tabButtons[i]
-    if m == mod then b:LockHighlight() else b:UnlockHighlight() end
+    if tabTemplate then
+      if m == mod then PanelTemplates_SelectTab(b) else PanelTemplates_DeselectTab(b) end
+    elseif m == mod then b:LockHighlight() else b:UnlockHighlight() end
   end
   scroll:SetVerticalScroll(0)
   Fit(shown)

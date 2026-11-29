@@ -37,3 +37,10 @@ Standing list of everything the next release needs tested in game. Each unit of 
 - 2.4.3 Pick Basic in the Overview dropdown (it offers Off, Basic, Verbose on this dev install): it sticks after /reload.
 - 2.4.4 At verbose, a /reload prints which Options pages the hub found.
 - 2.4.5 `/so status` and `/so help` still print at off.
+
+### 2.5 Tabs and versions
+
+- 2.5.1 The tabs look like the game's own tabs (like the Macro window's), the open one raised; each shows its icon left of its name, and none overlaps the content. Selection also auto validated.
+- 2.5.2 Clicking each tab, and `/so custodian`, switches the raised tab.
+- 2.5.3 The Overview's Version column shows short versions (`1.0.3 dev` style for your dev installs), and the header shows the hub's own the same way. Formatting also auto validated.
+- 2.5.4 `/so status` shows each short version with the raw one in brackets.

@@ -11,7 +11,7 @@ end
 
 local frames = {}
 local M = {}
-local FIELDS = { TitleText = true, text = true, Text = true, name = true }
+local FIELDS = { TitleText = true, text = true, Text = true, name = true, Left = true }
 local MT = { __index = function(_, k) if FIELDS[k] or k:sub(1, 1) == "_" then return nil end; return M[k] or function() end end }
 local function New(kind, name, parent)
   local f = setmetatable({ _kind = kind, _parent = parent, _shown = true, _scripts = {}, _text = "", _h = 100, _w = 100 }, MT)
@@ -49,6 +49,7 @@ function M:GetChecked() return self._checked end
 function CreateFrame(kind, name, parent, template)
   local f = New(kind, name, parent)
   f._template = template
+  if template == "PanelTopTabButtonTemplate" then f.Left, f.Text = New("Texture", nil, f), New("FontString", nil, f); f.Left._tex = "tab art" end
   if kind == "CheckButton" then f.Text = New("FontString", nil, f) end
   if kind == "Frame" and template == nil and parent == nil then f._shown = true end
   return f
@@ -105,6 +106,9 @@ function UIDropDownMenu_CreateInfo() return {} end
 function UIDropDownMenu_AddButton(info) dropdownItems[#dropdownItems + 1] = info end
 function UIDropDownMenu_SetText(dd, t) dd._ddText = t end
 function CloseDropDownMenus() end
+function PanelTemplates_TabResize(tab, pad) tab._w = #tostring(tab._text) * 6 + 32 + (pad or 0) end
+function PanelTemplates_SelectTab(tab) tab._selected = true end
+function PanelTemplates_DeselectTab(tab) tab._selected = false end
 time, date = os.time, os.date
 tinsert = table.insert
 UISpecialFrames, SlashCmdList = {}, {}
@@ -222,7 +226,7 @@ SlashCmdList.STANDINGORDERS("log basic")
 printed = {}
 ADDONS[3][5] = "v1.2.0"
 ns.NoteVersions()
-ok(#printed == 1 and printed[1]:find("Vendor updated: v1.1.0 to v1.2.0", 1, true), "basic: says when a member addon was updated")
+ok(#printed == 1 and printed[1]:find("Vendor updated: 1.1.0 to 1.2.0", 1, true), "basic: says when a member addon was updated")
 SlashCmdList.STANDINGORDERS("log off")
 printed = {}
 ADDONS[3][5] = "v1.3.0"
@@ -259,6 +263,34 @@ ok(#Menu() == 3, "dev build: Verbose is offered")
 ADDONS[1][5] = "v0.1.0"
 db.chatLog = nil
 win:Hide()
+
+-- Real tabs: the client's top tab template, the open tab selected.
+SlashCmdList.STANDINGORDERS("custodian")
+local selected, shownTabs = {}, 0
+for _, f in ipairs(frames) do
+  if f._template == "PanelTopTabButtonTemplate" and f._shown and f.Left then
+    shownTabs = shownTabs + 1
+    if f._selected then selected[#selected + 1] = f._text end
+  end
+end
+ok(ns.TabTemplate() == "PanelTopTabButtonTemplate" and shownTabs >= 3, "tabs use the client's top tab template")
+ok(#selected == 1 and selected[1] == "Custodian", "only the open tab is selected")
+win:Hide()
+
+-- Versions as players read them.
+local SHORT = {
+  ["v1.2.0"] = "1.2.0", ["1.2.0"] = "1.2.0", ["v0.1.0-beta1"] = "0.1.0-beta1",
+  ["candidate/v1.0.0-30-gadb9ed2"] = "1.0.0 dev", ["candidate/v1.0.3"] = "1.0.3 dev",
+  ["v0.3.0-3-g52dfde2-dirty"] = "0.3.0 dev", ["v0.1.0-beta1-2-gabc1234"] = "0.1.0-beta1 dev",
+  ["55ba1d8"] = "dev", ["dev"] = "dev", ["v1.2.0-dirty"] = "1.2.0 dev",
+}
+for raw, want in pairs(SHORT) do ok(ns.ShortVersion(raw) == want, ("version '%s' shows as '%s'"):format(raw, want)) end
+ADDONS[3][5] = "candidate/v1.0.3-1-g94c3a10"
+printed = {}
+SO.Status()
+local vendorLine
+for _, l in ipairs(printed) do if l:find("Vendor") then vendorLine = l end end
+ok(vendorLine and vendorLine:find("1.0.3 dev (candidate/v1.0.3-1-g94c3a10)", 1, true), "/so status: short version, raw one after it")
 
 printed = {}
 SlashCmdList.STANDINGORDERS("mail")

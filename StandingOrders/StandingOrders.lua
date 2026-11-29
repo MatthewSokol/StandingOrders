@@ -113,6 +113,20 @@ local function Info(folder)
   return StripColors(title or name), loadable, reason
 end
 
+-- A version as players read it: "1.2.0", "0.1.0-beta1", "1.2.0 dev" for a build after (or between) tags,
+-- and "dev" before the first tag. The raw string (git describe, candidate tags) stays in /so status.
+function ns.ShortVersion(v)
+  if not v then return nil end
+  local core, rest = v:gsub("^candidate/", ""):match("^v?(%d+%.%d+%.%d+)(.*)$")
+  if not core then return "dev" end
+  local pre = rest:gsub("%-%d+%-g%x+", ""):gsub("%-dirty$", "")
+  local dev = pre ~= rest or v:find("^candidate/") ~= nil
+  if pre ~= "" and not (pre:match("^%-alpha%d*$") or pre:match("^%-beta%d*$") or pre:match("^%-rc%d*$")) then
+    pre, dev = "", true
+  end
+  return core .. pre .. (dev and " dev" or "")
+end
+
 function ns.Version(folder)
   local v = GetMeta and GetMeta(folder, "Version")
   return (v and v ~= "" and v ~= "@project-version@") and v or "dev"
@@ -155,7 +169,7 @@ function ns.NoteVersions()
   for _, m in ipairs(SO.Mods()) do
     local s = db.seen[m.folder]
     if m.installed and (not s or s.version ~= m.version) then
-      if s then ns.Log("basic", "%s updated: %s to %s.", m.title, s.version or "?", m.version) end
+      if s then ns.Log("basic", "%s updated: %s to %s.", m.title, ns.ShortVersion(s.version) or "?", ns.ShortVersion(m.version)) end
       db.seen[m.folder] = { version = m.version, at = time(), previous = s and s.version }
     end
   end
@@ -183,9 +197,13 @@ function SO.TabMods()
 end
 
 function SO.Status()
-  ns.Print("%s %s", ns.NAME, ns.Version(ADDON))
+  local function V(v) -- the short version, plus the raw one when they differ
+    local short = ns.ShortVersion(v)
+    return short == v and v or ("%s (%s)"):format(short, v)
+  end
+  ns.Print("%s %s", ns.NAME, V(ns.Version(ADDON)))
   for _, m in ipairs(SO.Mods()) do
-    print(("  %s: %s%s"):format(m.title, ns.StatusText(m), m.version and ("  " .. m.version) or ""))
+    print(("  %s: %s%s"):format(m.title, ns.StatusText(m), m.version and ("  " .. V(m.version)) or ""))
   end
 end
 
