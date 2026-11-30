@@ -31,7 +31,7 @@
       "powershell -ExecutionPolicy Bypass -File release.ps1 -Version {version}"
     ],
     "verifyPackage": [
-      "powershell -ExecutionPolicy Bypass -File tools/verify-zip.ps1 dist/StandingOrders-{version}.zip"
+      "node tools/check-zip.js dist/StandingOrders-{version}.zip --version {version}"
     ]
   },
   "intake": [
