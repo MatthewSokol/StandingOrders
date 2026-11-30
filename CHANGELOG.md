@@ -4,6 +4,10 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
+### Added
+
+- **Key binding:** Esc > Options > Key Bindings > Standing Orders has "Open or close Standing Orders". The hub is also in the AddOns compartment button on clients that have one.
+
 ### Fixed
 
 - **Chat logging starts at off on a fresh install,** dev builds included. Only an install that already had saved settings keeps the basic it showed before.

@@ -11,6 +11,7 @@ Standing list of everything the next release needs tested in game. Each unit of 
 - 1.5 Chat logging: a fresh install starts at Off; your saved Basic or Verbose stays after updates. `/so log basic` and the Overview dropdown change it, and it stays after /reload. Level logic also auto validated.
 - 1.6 Listing: every bullet in "What makes Standing Orders different" is still true for this release (README and the CurseForge description).
 - 1.7 Bare command and help (sm-help): `/so` opens the window; `/so help` and `/so ?` list every command; `/so foo` prints one "Unknown command" line. Also auto validated.
+- 1.8 Ways to open the window: `/so`, the Open button on its Options page, its key binding, and the AddOns compartment button where the client has one.
 
 ## 2 Changes since the last release
 
@@ -66,12 +67,12 @@ Standing list of everything the next release needs tested in game. Each unit of 
 - 2.2.16.3 `/so foo` prints only "Unknown command 'foo': /so help lists them." Also auto validated.
 - 2.2.16.4 `/so` alone still opens and closes the window.
 
-- 2.6.1 `/so help` lists every command, with `/so settings` near the top. Also auto validated.
-- 2.6.2 `/so ?` does the same. Also auto validated.
-- 2.6.3 `/so foo` prints only "Unknown command 'foo': /so help lists them." Also auto validated.
-- 2.6.4 `/so` alone still opens and closes the window.
-
 ### 2.2.17 Fresh install starts at off (#17)
 
 - 2.2.17.1 A fresh dev install (no StandingOrders saved data) starts at Off. Also auto validated.
 - 2.2.17.2 Your own game keeps the Basic you have saved after /reload: `/so log` says basic.
+
+### 2.2.18 Key binding and compartment (#18)
+
+- 2.2.18.1 Esc > Options > Key Bindings lists "Open or close Standing Orders" under AddOns > Standing Orders; bind a key, and it opens and closes the window. Call also auto validated.
+- 2.2.18.2 If the client shows an AddOns compartment button by the minimap, Standing Orders is in it with its icon, and clicking it opens the window. (Forever may not have one: then nothing shows and nothing breaks.)

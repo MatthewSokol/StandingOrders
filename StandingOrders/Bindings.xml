@@ -1,0 +1,6 @@
+<Bindings>
+  <!-- Esc > Options > Key Bindings > AddOns > Standing Orders. The client loads this file by its name. -->
+  <Binding name="STANDINGORDERS_TOGGLE" header="STANDINGORDERS" category="ADDONS">
+    StandingOrders.Open()
+  </Binding>
+</Bindings>

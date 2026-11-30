@@ -450,6 +450,12 @@ end
 -- Words that open the hub's settings. Its only setting, the tab order, is on the Overview tab.
 local SETTINGS_WORDS = { settings = true, options = true, overview = true }
 
+-- Two more ways to open the window besides /so and the Options page: a key binding (Bindings.xml) and the
+-- AddOns compartment button on clients that have one (the TOC's AddonCompartmentFunc names this function).
+BINDING_HEADER_STANDINGORDERS = ns.NAME
+BINDING_NAME_STANDINGORDERS_TOGGLE = "Open or close Standing Orders"
+function StandingOrders_OnAddonCompartmentClick() SO.Open() end
+
 SLASH_STANDINGORDERS1 = "/so"
 SLASH_STANDINGORDERS2 = "/standingorders"
 SlashCmdList.STANDINGORDERS = function(msg)

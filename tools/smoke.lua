@@ -305,6 +305,18 @@ ok(tabs[1].short == "Vendor", "tabs: most recently updated first")
 printed = {}
 SO.Status()
 ok(#printed == 1 + #SO.Mods(), "/so status prints one line per addon")
+-- Other ways to open the window: the key binding (Bindings.xml calls StandingOrders.Open) and the compartment.
+win:Hide()
+ok(BINDING_HEADER_STANDINGORDERS == "Standing Orders" and BINDING_NAME_STANDINGORDERS_TOGGLE, "the key binding has a header and a name")
+StandingOrders.Open()
+local byKey = win:IsShown()
+StandingOrders.Open()
+ok(byKey and not win:IsShown(), "the key binding's call opens and closes the window")
+StandingOrders_OnAddonCompartmentClick()
+local byCompartment = win:IsShown()
+StandingOrders_OnAddonCompartmentClick()
+ok(byCompartment and not win:IsShown(), "the AddOns compartment entry opens and closes the window")
+
 -- Bare command, help and unknown words (wow-mod-dev ui.md 6).
 win:Hide()
 SlashCmdList.STANDINGORDERS("")

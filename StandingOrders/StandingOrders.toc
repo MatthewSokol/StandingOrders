@@ -6,6 +6,7 @@
 ## OptionalDeps: StandingOrders_Custodian, StandingOrders_Quartermaster, StandingOrders_Vendor, StandingOrders_Mail, Faves, SellAll, MailAll, !Mechanic
 ## SavedVariables: StandingOrdersDB
 ## IconTexture: Interface\AddOns\StandingOrders\Icon
+## AddonCompartmentFunc: StandingOrders_OnAddonCompartmentClick
 ## Category: Inventory
 ## X-Website: https://www.curseforge.com/wow/addons/standing-orders
 ## X-Curse-Project-ID: 1806459
