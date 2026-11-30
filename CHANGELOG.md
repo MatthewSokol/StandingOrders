@@ -4,6 +4,10 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
+### Fixed
+
+- **Chat logging starts at off on a fresh install,** dev builds included. Only an install that already had saved settings keeps the basic it showed before.
+
 ### Changed
 
 - **Tab order:** A-Z and Recently updated first are now radio buttons, since you pick one or the other. Your saved choice stays.

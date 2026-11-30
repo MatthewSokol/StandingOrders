@@ -210,17 +210,20 @@ ADDONS[1][6] = nil
 -- The one-time upgrade from the old dev-build default.
 ADDONS[1][5] = "candidate/v0.3.0-3-g52dfde2"
 db.chatLog, db.chatLogMigrated = nil, nil
-ns.MigrateChatLevel()
-ok(db.chatLog == "basic" and db.chatLogMigrated, "upgrade: a dev install with no choice saved keeps basic")
+ns.MigrateChatLevel(true)
+ok(db.chatLog == "basic" and db.chatLogMigrated, "upgrade: a dev install with saved data and no choice keeps basic")
+db.chatLog, db.chatLogMigrated = nil, nil
+ns.MigrateChatLevel(false)
+ok(db.chatLog == nil and db.chatLogMigrated and ns.ChatLevel() == "off", "upgrade: a fresh dev install (no saved data) stays at off")
 db.chatLog = nil
-ns.MigrateChatLevel()
+ns.MigrateChatLevel(true)
 ok(db.chatLog == nil and ns.ChatLevel() == "off", "upgrade runs only once")
 db.chatLog, db.chatLogMigrated = "verbose", nil
-ns.MigrateChatLevel()
+ns.MigrateChatLevel(true)
 ok(db.chatLog == "verbose", "upgrade never overwrites a saved verbose")
 ADDONS[1][5] = "v0.4.0"
 db.chatLog, db.chatLogMigrated = nil, nil
-ns.MigrateChatLevel()
+ns.MigrateChatLevel(true)
 ok(db.chatLog == nil and ns.ChatLevel() == "off", "upgrade leaves a release install at off")
 SlashCmdList.STANDINGORDERS("log basic")
 printed = {}

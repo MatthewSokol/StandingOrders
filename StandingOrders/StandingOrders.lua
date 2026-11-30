@@ -62,10 +62,11 @@ function ns.IsDevBuild()
   if not core then return true end
   return not (pre == "" or pre:match("^%-alpha%d*$") or pre:match("^%-beta%d*$") or pre:match("^%-rc%d*$"))
 end
--- Once, at ADDON_LOADED: a dev install with no saved choice keeps the basic it showed under the old default.
-function ns.MigrateChatLevel()
+-- Once, at ADDON_LOADED: a dev install that already had saved data and no saved choice keeps the basic it
+-- showed under the old default. A fresh install (no saved data yet) stays at off.
+function ns.MigrateChatLevel(hadData)
   if db.chatLogMigrated then return end
-  if db.chatLog == nil and ns.IsDevBuild() then db.chatLog = "basic" end
+  if hadData and db.chatLog == nil and ns.IsDevBuild() then db.chatLog = "basic" end
   db.chatLogMigrated = true
 end
 function ns.ChatLevel()
@@ -225,11 +226,12 @@ f:RegisterEvent("PLAYER_LOGIN")
 f:SetScript("OnEvent", function(_, event, arg1)
   if event == "ADDON_LOADED" and arg1 == ADDON then
     ns.freshInstall = StandingOrdersDB == nil -- no saved data at all: the Welcome popup (WhatsNew.lua)
+    local hadData = StandingOrdersDB ~= nil
     StandingOrdersDB = StandingOrdersDB or {}
     db = StandingOrdersDB
     db.seen = db.seen or {} -- [folder] = { version, at, previous }
     if db.order ~= "recent" then db.order = "alpha" end
-    ns.MigrateChatLevel()
+    ns.MigrateChatLevel(hadData)
   elseif event == "PLAYER_LOGIN" then
     ns.NoteVersions()
     if ns.OnLogin then ns.OnLogin() end

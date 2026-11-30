@@ -65,3 +65,13 @@ Standing list of everything the next release needs tested in game. Each unit of 
 - 2.2.16.2 `/so ?` does the same. Also auto validated.
 - 2.2.16.3 `/so foo` prints only "Unknown command 'foo': /so help lists them." Also auto validated.
 - 2.2.16.4 `/so` alone still opens and closes the window.
+
+- 2.6.1 `/so help` lists every command, with `/so settings` near the top. Also auto validated.
+- 2.6.2 `/so ?` does the same. Also auto validated.
+- 2.6.3 `/so foo` prints only "Unknown command 'foo': /so help lists them." Also auto validated.
+- 2.6.4 `/so` alone still opens and closes the window.
+
+### 2.2.17 Fresh install starts at off (#17)
+
+- 2.2.17.1 A fresh dev install (no StandingOrders saved data) starts at Off. Also auto validated.
+- 2.2.17.2 Your own game keeps the Basic you have saved after /reload: `/so log` says basic.
