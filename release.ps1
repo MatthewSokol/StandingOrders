@@ -9,7 +9,8 @@ $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 
 $root = $PSScriptRoot
-$src = Join-Path $root "StandingOrders"
+$addon = ([IO.File]::ReadAllText((Join-Path $root "tools/addon.json")) | ConvertFrom-Json).folder
+$src = Join-Path $root $addon
 # Release tags are plain vX.Y.Z (a Beta is the same tag uploaded as Beta). git's stderr must not stop the script.
 $match = "v[0-9]*.[0-9]*.[0-9]*"
 $tag = $null
@@ -41,13 +42,13 @@ $notes = if ($end.Success) { $rest.Substring(0, $end.Index) } else { $rest }
 
 $dist = Join-Path $root "dist"
 New-Item -ItemType Directory -Force $dist | Out-Null
-[IO.File]::WriteAllText((Join-Path $dist "StandingOrders-$Version-changelog.md"), $notes.Trim() + "`n")
-$zipPath = Join-Path $dist "StandingOrders-$Version.zip"
+[IO.File]::WriteAllText((Join-Path $dist "$addon-$Version-changelog.md"), $notes.Trim() + "`n")
+$zipPath = Join-Path $dist "$addon-$Version.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
 # Tests/ would hold offline specs: players don't need them. LICENSE.txt is already in the addon folder.
 $files = @(Get-ChildItem $src -Recurse -File | Where-Object { $_.FullName -notmatch '[\\/]Tests[\\/]' } | ForEach-Object {
-    @{ Path = $_.FullName; Entry = "StandingOrders/" + $_.FullName.Substring($src.Length + 1).Replace('\', '/') }
+    @{ Path = $_.FullName; Entry = "$addon/" + $_.FullName.Substring($src.Length + 1).Replace('\', '/') }
 })
 
 $stamp = [DateTimeOffset]::new([DateTime]::UtcNow.Date, [TimeSpan]::Zero)

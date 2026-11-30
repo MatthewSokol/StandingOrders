@@ -7,6 +7,7 @@
 // CurseForge, or CF_GAME_VERSION_ID (GitHub repository variables). Without either it lists the game versions.
 // --dry-run checks the token and the game version and uploads nothing.
 const fs = require("fs"), path = require("path");
+const { folder: ADDON, title: TITLE } = require("./addon.json");
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
 const fail = (m) => { console.error("cf-upload: " + m); process.exit(1); };
@@ -14,7 +15,7 @@ const summary = (line) => { if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSy
 const zip = args[0], version = opt("--version"), changelog = opt("--changelog"), dry = args.includes("--dry-run");
 if (!zip || !fs.existsSync(zip) || !version || !changelog || !fs.existsSync(changelog))
   fail("usage: node tools/cf-upload.js <zip> --version x.y.z --changelog <md> [--dry-run]");
-const toc = fs.readFileSync(path.join(__dirname, "..", "StandingOrders", "StandingOrders.toc"), "utf8");
+const toc = fs.readFileSync(path.join(__dirname, "..", ADDON, ADDON + ".toc"), "utf8");
 const project = (process.env.CF_PROJECT_ID || "").trim() || (toc.match(/^## X-Curse-Project-ID:\s*(\d+)/m) || [])[1];
 if (!project) fail("no project: the TOC has no ## X-Curse-Project-ID and CF_PROJECT_ID is not set");
 const token = process.env.CF_API_KEY;
@@ -53,7 +54,7 @@ async function gameVersions() {
   const ids = await gameVersions();
   const metadata = {
     changelog: fs.readFileSync(changelog, "utf8"), changelogType: "markdown",
-    displayName: `Standing Orders ${version}` + (releaseType === "release" ? "" : ` (${releaseType[0].toUpperCase()}${releaseType.slice(1)})`),
+    displayName: `${TITLE} ${version}` + (releaseType === "release" ? "" : ` (${releaseType[0].toUpperCase()}${releaseType.slice(1)})`),
     gameVersions: ids, releaseType,
   };
   console.log(`Project ${project}, game version ids ${ids.join(", ")}, as ${releaseType}: ${metadata.displayName}, ${path.basename(zip)}, ${fs.statSync(zip).size} bytes`);
@@ -66,5 +67,9 @@ async function gameVersions() {
   if (!r.ok) fail(`upload: ${r.status} ${body.slice(0, 500)}`);
   const id = JSON.parse(body).id;
   console.log(`Uploaded as ${releaseType}, file id ${id}. CurseForge reviews it before players get it.`);
+  // CurseForge's upload API can't list a project's files, so keep the id: the workflow puts it in the GitHub
+  // release, where promote.yml finds it.
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `file_id=${id}
+`);
   summary(`**CurseForge file id ${id}** (${metadata.displayName}, project ${project}). Keep it to promote this file later.\n`);
 })().catch((e) => fail(e.stack || String(e)));

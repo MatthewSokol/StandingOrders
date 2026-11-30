@@ -5,7 +5,7 @@
 const { execFileSync } = require("child_process");
 const fs = require("fs"), os = require("os"), path = require("path");
 
-const ADDON = "StandingOrders";
+const ADDON = require("./addon.json").folder;
 const args = process.argv.slice(2);
 const zip = args.find((a) => !a.startsWith("--") && args[args.indexOf(a) - 1] !== "--version");
 const want = args.includes("--version") ? args[args.indexOf("--version") + 1] : null;

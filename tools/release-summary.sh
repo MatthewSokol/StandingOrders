@@ -3,11 +3,12 @@
 # CurseForge's API can't edit a project's description or its Images tab, so those stay manual; this says when
 # they're needed. Usage (the workflow sets these): VERSION=1.1.0 TAG=v1.1.0 [CF_RELEASE_TYPE=beta] tools/release-summary.sh
 set -u
+title=$(node -p "require('./tools/addon.json').title")
 prev=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' --exclude '*-*' "$TAG^" 2>/dev/null || true)
 since=${prev:-the first release}
 changed() { [ -z "$prev" ] || ! git diff --quiet "$prev" "$TAG" -- "$@"; }
 {
-  echo "## Standing Orders $VERSION is uploaded"
+  echo "## $title $VERSION is uploaded"
   echo
   echo "CurseForge lists it as **${CF_RELEASE_TYPE:-release}** and shows it Under Review until it's approved."
   echo
