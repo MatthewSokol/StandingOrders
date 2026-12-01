@@ -1,7 +1,7 @@
 // Checks a release zip before it's uploaded (dev-routine's verifyPackage stage, and the Release workflow):
 //   node tools/check-zip.js dist/StandingOrders-1.2.0.zip [--version 1.2.0]
 // One top-level StandingOrders/ folder, the .toc's version filled in (not @project-version@), every file the .toc
-// lists, Bindings.xml and LICENSE.txt, and no dev files. Exits 0 when the zip is good. Same checks as Waterboy's.
+// lists and every file in the repo's addon folder, LICENSE.txt, and no dev files. Exits 0 when the zip is good. Same checks as Waterboy's.
 const { execFileSync } = require("child_process");
 const fs = require("fs"), os = require("os"), path = require("path");
 
@@ -29,7 +29,10 @@ try {
   if (!version || version.includes("@project-version@")) problems.push("the .toc's version wasn't filled in: " + version);
   else if (want && version.replace(/^v/, "") !== want) problems.push(`.toc version ${version}, expected ${want}`);
   const listed = toc.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith("#")).map((l) => l.trim());
-  for (const f of [...listed, "Bindings.xml", "LICENSE.txt", "Icon.tga"]) {
+  // Every file the .toc lists, plus every file in the repo's addon folder (Bindings.xml, LICENSE.txt, Icon.tga...).
+  const srcDir = path.join(__dirname, "..", ADDON);
+  const inRepo = fs.existsSync(srcDir) ? fs.readdirSync(srcDir).filter((f) => fs.statSync(path.join(srcDir, f)).isFile()) : [];
+  for (const f of new Set([...listed, ...inRepo, "LICENSE.txt"])) {
     if (!fs.existsSync(path.join(addon, f))) problems.push("missing " + f);
   }
   const walk = (d, rel) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) =>
