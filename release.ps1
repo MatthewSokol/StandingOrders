@@ -35,6 +35,9 @@ if ($tag) {
     $ErrorActionPreference = "Continue"
     $prev = git -C $root describe --tags --abbrev=0 --match $match --exclude "*-*" "$tag^" 2>$null
     $ErrorActionPreference = "Stop"
+    # No earlier release (the first one) is fine: don't let git's exit code become the script's (GitHub's pwsh
+    # wrapper exits with $LASTEXITCODE).
+    $global:LASTEXITCODE = 0
 }
 $next = if ($prev) { '(?m)^## \[' + [regex]::Escape(($prev -replace '^v', '')) + '\]' } elseif ($tag) { '(?!)' } else { '(?m)(?<!\A)^## \[' }
 $end = [regex]::Match($rest, $next)
