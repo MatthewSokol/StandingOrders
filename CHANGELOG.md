@@ -4,6 +4,18 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
+First full release: the same addon as the 0.1.0 Beta, promoted after seven days in Beta with no errors and no bug reports.
+
+### Known issues
+
+Not yet confirmed in a release test (they worked in the Beta, but their checklist rows aren't ticked):
+
+- Chat logging: a level you save stays after updates.
+- The Overview lists Custodian once, with no "Quartermaster" row.
+- The Chat logging dropdown keeps your pick after /reload.
+- The window's tabs look like the game's own tabs.
+- Short versions on the Overview (`1.2.0`, `1.2.0 dev`).
+
 ## [0.1.0] - 2026-11-29
 
 First release.
