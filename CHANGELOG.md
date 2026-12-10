@@ -29,4 +29,4 @@ First release.
 - **Each addon's icon** on its Overview row and its tab, and the hub's own icon (a sealed scroll of orders with a key, a coin and a letter) in the AddOns list, the window and the Options page.
 - **Slash commands:** `/so` (or `/standingorders`) opens or closes the window; `/so settings` or `/so options` opens the hub's settings on the Overview tab; `/so custodian`, `/so vendor` and `/so mail` open that addon's tab; `/so status` lists the addons and versions in chat.
 - **Chat logging:** `/so log off|basic|verbose` and a Chat logging dropdown on the Overview tab set how much the hub says in chat. Basic notes when a Standing Orders addon was updated; verbose adds which Options pages it found. A fresh install starts at off, and a level you choose is never reset. Command replies always show.
-- Works with the addons' older folder names too (Faves, SellAll, MailAll, StandingOrders_Quartermaster).
+- **Older folder names:** works with the addons' earlier folders too (Faves, SellAll, MailAll, StandingOrders_Quartermaster).
