@@ -4,6 +4,8 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-10
+
 First full release: the same addon as the 0.1.0 Beta, promoted after seven days in Beta with no errors and no bug reports.
 
 ### Known issues
