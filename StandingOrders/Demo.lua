@@ -36,7 +36,19 @@ end
 ---------------------------------------------------------------------------------------------------
 -- The steps, in the README's feature order. Each stages its scenario and prints 1-3 chat lines.
 
-local function Say(...) for i = 1, select("#", ...) do ns.Print(select(i, ...)) end end
+-- The step's lines: in the tour panel, and in chat so the player can scroll back.
+local panel
+local function Say(...)
+  local lines = {}
+  for i = 1, select("#", ...) do
+    lines[i] = select(i, ...)
+    ns.Print(lines[i])
+  end
+  if panel then
+    panel.text:SetText(table.concat(lines, "\n\n"))
+    panel:SetHeight(math.max(150, (panel.text:GetStringHeight() or 0) + 100))
+  end
+end
 
 local STEPS = {
   { key = "overview", name = "Overview", run = function()
@@ -76,36 +88,43 @@ local STEPS = {
 Demo.STEPS = STEPS -- for the smoke test
 
 ---------------------------------------------------------------------------------------------------
--- The tour panel: step count and name, Back, Next, End tour. Sits under the window.
+-- The tour panel (wow-mod-dev demo.md §2): step count and name, the step's lines, Back, Next, End tour.
+-- Anchored beside the window's right edge and moves with it (top center when there's no window); once the
+-- player drags it, it stays where they put it.
 
-local panel
+local PANEL_W = 300
 local function CreatePanel()
   panel = CreateFrame("Frame", "StandingOrdersTour", UIParent, "BasicFrameTemplateWithInset")
-  panel:SetSize(340, 96)
+  panel:SetSize(PANEL_W, 150)
   panel:SetFrameStrata("DIALOG")
   panel:SetClampedToScreen(true)
   panel:SetMovable(true)
   panel:EnableMouse(true)
   panel:RegisterForDrag("LeftButton")
-  panel:SetScript("OnDragStart", panel.StartMoving)
+  panel:SetScript("OnDragStart", function() panel.dragged = true; panel:StartMoving() end)
   panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
   local title = panel.TitleText or panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
   if not panel.TitleText then title:SetPoint("TOP", 0, -5) end
   title:SetText(ns.NAME .. " tour")
   panel.marker = ns.Marker(panel)
   panel.step = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-  panel.step:SetPoint("TOP", 0, -34)
+  panel.step:SetPoint("TOPLEFT", 14, -32)
+  panel.text = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  panel.text:SetPoint("TOPLEFT", panel.step, "BOTTOMLEFT", 0, -8)
+  panel.text:SetWidth(PANEL_W - 28)
+  panel.text:SetJustifyH("LEFT")
+  panel.text:SetJustifyV("TOP")
   local function Button(text, x, onClick)
     local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    b:SetSize(96, 22)
+    b:SetSize(86, 22)
     b:SetPoint("BOTTOM", x, 12)
     b:SetText(text)
     b:SetScript("OnClick", onClick)
     return b
   end
-  panel.back = Button("Back", -104, function() Demo.Go(ns.demo.step - 1) end)
+  panel.back = Button("Back", -92, function() Demo.Go(ns.demo.step - 1) end)
   panel.next = Button("Next", 0, function() Demo.Go(ns.demo.step + 1) end)
-  panel.stop = Button("End tour", 104, function() Demo.Stop() end)
+  panel.stop = Button("End tour", 92, function() Demo.Stop() end)
   if panel.CloseButton then panel.CloseButton:SetScript("OnClick", function() Demo.Stop() end) end
 end
 
@@ -116,9 +135,10 @@ local function ShowPanel()
   panel.back[i > 1 and "Enable" or "Disable"](panel.back)
   panel.next[i < #STEPS and "Enable" or "Disable"](panel.next)
   local win = _G.StandingOrdersFrame
-  if not panel:IsShown() then
+  if not panel.dragged then
     panel:ClearAllPoints()
-    if win then panel:SetPoint("TOP", win, "BOTTOM", 0, -4) else panel:SetPoint("TOP", 0, -120) end
+    if win and win:IsShown() then panel:SetPoint("TOPLEFT", win, "TOPRIGHT", 4, 0)
+    else panel:SetPoint("TOP", UIParent, "TOP", 0, -80) end
   end
   panel:Show()
   ns.UpdateMarkers()
@@ -146,8 +166,9 @@ end
 function Demo.Go(i)
   if not ns.demo or i < 1 or i > #STEPS then return end
   ns.demo.step = i
-  ShowPanel()
-  STEPS[i].run()
+  if not panel then CreatePanel() end
+  STEPS[i].run() -- opens the frame the step shows, and fills the panel's text
+  ShowPanel() -- then anchors beside that frame
 end
 
 function Demo.Stop()
