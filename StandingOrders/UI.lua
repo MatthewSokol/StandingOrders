@@ -35,6 +35,31 @@ local function Heading(parent, text, x, y)
   return icon, title
 end
 
+-- The DEMO marker: a red label on every hub frame, shown while the demo tour runs (hidden only in the
+-- dev-only screenshot mode, DemoShots.lua).
+local markers = {}
+function ns.Marker(parent, point, x, y)
+  local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+  fs:SetPoint(point or "TOPLEFT", x or 8, y or -4)
+  fs:SetText("|cffff3030DEMO|r")
+  markers[#markers + 1] = fs
+  fs[ns.demo and not ns.demo.shots and "Show" or "Hide"](fs)
+  return fs
+end
+function ns.UpdateMarkers()
+  local on = ns.demo and not ns.demo.shots
+  for _, fs in ipairs(markers) do fs[on and "Show" or "Hide"](fs) end
+end
+ns.markers = markers -- for the smoke test
+
+-- The demo guard: everything the hub does outside its own window (opening another addon's settings,
+-- borrowing its Options page) starts here, and is refused while the demo runs.
+function ns.Refused(what)
+  if not ns.demo then return false end
+  ns.Print("Not in the demo: %s.", what)
+  return true
+end
+
 local function Later(fn)
   if C_Timer and C_Timer.After then C_Timer.After(0, fn) else fn() end
 end
@@ -191,7 +216,7 @@ local function CreateMissing()
   missing.text:SetPoint("TOPLEFT", 0, 0)
   missing.text:SetWidth(W - 80)
   missing.open = CreateFrame("Button", nil, missing, "UIPanelButtonTemplate")
-  missing.open:SetSize(220, 24)
+  missing.open:SetSize(280, 24)
   missing.open:SetPoint("TOPLEFT", missing.text, "BOTTOMLEFT", 0, -12)
 end
 
@@ -271,13 +296,25 @@ function SO.Select(key)
     RefreshOverview()
     overview:Show()
     shown = overview
-  elseif ns.pages[mod.title] then
+  elseif mod.demo then
+    -- The demo never shows a real Options page: a note, and a button for that addon's own tour.
+    missing.text:SetText(("In real play, this tab shows %s's own settings: the same page as Esc > Options > AddOns. " ..
+      "The demo shows this note instead, so nothing can change."):format(mod.title))
+    missing.open:SetText(mod.realLoaded and mod.cmd and ("Start %s's tour (%s demo)"):format(mod.short, mod.cmd)
+      or ("Install %s for its tour"):format(mod.short))
+    missing.open:SetScript("OnClick", function() if mod.realLoaded and mod.cmd then ns.Demo.HandOff(mod) end end)
+    missing.open[mod.realLoaded and mod.cmd and "Enable" or "Disable"](missing.open)
+    missing.open:Show()
+    missing:Show()
+    shown = missing
+  elseif ns.pages[mod.title] and not ns.Refused("showing another addon's settings") then
     shown = ns.pages[mod.title]
     Borrow(shown)
   else
     missing.text:SetText(("%s is loaded, but it hasn't registered an Options page the hub can show. Update it, or open its own settings."):format(mod.title))
     missing.open:SetText("Open " .. mod.short .. " settings")
     missing.open:SetScript("OnClick", function() if mod.open then mod.open() end end)
+    missing.open:Enable()
     missing.open[mod.open and "Show" or "Hide"](missing.open)
     missing:Show()
     shown = missing
@@ -320,6 +357,7 @@ local function CreateWindow()
   if not window.TitleText then title:SetPoint("TOP", 0, -5) end
   title:SetText(ns.NAME)
   Icon(window, 16):SetPoint("RIGHT", title, "LEFT", -4, 0)
+  ns.Marker(window, "TOPRIGHT", -36, -32)
 
   scroll =CreateFrame("ScrollFrame", "StandingOrdersScroll", window, "UIPanelScrollFrameTemplate")
   scroll:SetPoint("TOPLEFT", 16, -64)
@@ -335,6 +373,7 @@ local function CreateWindow()
   missing:Hide()
 
   window:SetScript("OnShow", function()
+    ns.UpdateMarkers()
     LayoutTabs()
     SO.Select(lastKey)
   end)
@@ -370,6 +409,7 @@ local function CreatePanel()
   open:SetSize(200, 24)
   open:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -12)
   open:SetText("Open " .. ns.NAME)
+  ns.Marker(panel, "TOPRIGHT", -16, -16)
   open:SetScript("OnClick", function()
     if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
     if InterfaceOptionsFrame and InterfaceOptionsFrame:IsShown() then HideUIPanel(InterfaceOptionsFrame) end
@@ -395,6 +435,8 @@ local function Help()
   print("  /so settings - the hub's settings (tab order), on the Overview tab")
   print("  /so status - which Standing Orders addons are installed, and their versions")
   print("  /so log off|basic|verbose - how much the hub says in chat (now: " .. ns.ChatLevel() .. ")")
+  print("  /so demo - a two-minute tour of the hub, with made-up addons (next, back, off)")
+  print("  /so whatsnew - what's new in this version")
   for _, m in ipairs(SO.Mods()) do
     print(("  /so %s - open the %s tab%s"):format(m.short:lower(), m.short, m.loaded and "" or " (not loaded)"))
   end
@@ -410,6 +452,8 @@ SlashCmdList.STANDINGORDERS = function(msg)
   if cmd == "" then return SO.Open() end
   if cmd == "status" then return SO.Status() end
   local word, level = cmd:match("^(%S+)%s*(.-)$")
+  if word == "demo" then return ns.Demo.Command(level) end
+  if cmd == "whatsnew" or cmd == "new" then return ns.WhatsNewShow(true) end
   if word == "log" then
     if level == "" then return ns.Print("Chat logging: %s.", ns.ChatLevel()) end
     if not ns.SetChatLevel(level) then return ns.Print("Chat logging is off, basic or verbose: /so log basic.") end

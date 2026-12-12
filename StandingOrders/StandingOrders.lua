@@ -14,16 +14,17 @@ local PREFIX = ns.PREFIX
 -- so an install with either works. Any other installed addon titled "Standing Orders: X" is picked up too.
 local KNOWN = {
   { short = "Custodian", folders = { "StandingOrders_Custodian", "StandingOrders_Quartermaster", "Faves" },
-    globals = { "StandingOrdersCustodian", "StandingOrdersQuartermaster", "Faves" }, method = "OpenSettings" },
+    globals = { "StandingOrdersCustodian", "StandingOrdersQuartermaster", "Faves" }, method = "OpenSettings", cmd = "/soc" },
   { short = "Vendor", folders = { "StandingOrders_Vendor", "SellAll" },
-    globals = { "StandingOrdersVendor", "SellAll" }, method = "OpenSettings" },
+    globals = { "StandingOrdersVendor", "SellAll" }, method = "OpenSettings", cmd = "/sov" },
   { short = "Mail", folders = { "StandingOrders_Mail", "MailAll" },
-    globals = { "StandingOrdersMail", "MailAll" }, method = "ShowSettings" },
+    globals = { "StandingOrdersMail", "MailAll" }, method = "ShowSettings", cmd = "/som" },
 }
 
 -- Opens a known addon's own settings through the first of its API globals that has the method.
 local function Opener(k)
   return function()
+    if ns.Refused("opening another addon's settings") then return end -- the demo guard (UI.lua)
     for _, name in ipairs(k.globals) do
       local api = _G[name]
       if type(api) == "table" and type(api[k.method]) == "function" then return api[k.method](api) end
@@ -38,7 +39,10 @@ local GetMeta = A.GetAddOnMetadata or GetAddOnMetadata
 local IsLoaded = A.IsAddOnLoaded or IsAddOnLoaded
 
 local db -- StandingOrdersDB, set at ADDON_LOADED
-function ns.DB() return db end
+-- The settings everything reads and writes. While the demo tour runs (Demo.lua) this is its in-memory copy,
+-- so nothing the tour shows or the player changes there reaches SavedVariables.
+function ns.DB() return ns.demo and ns.demo.db or db end
+function ns.RealDB() return db end
 
 function ns.Print(fmt, ...)
   print("|cff33bbffStanding Orders|r: " .. (select("#", ...) > 0 and fmt:format(...) or fmt))
@@ -64,7 +68,10 @@ function ns.MigrateChatLevel()
   if db.chatLog == nil and ns.IsDevBuild() then db.chatLog = "basic" end
   db.chatLogMigrated = true
 end
-function ns.ChatLevel() return db and LEVEL[db.chatLog or ""] and db.chatLog or "off" end
+function ns.ChatLevel()
+  local d = ns.DB()
+  return d and LEVEL[d.chatLog or ""] and d.chatLog or "off"
+end
 -- The levels the dropdown offers: Verbose only on dev builds, or once chosen.
 function ns.ChatLevelsOffered()
   if ns.IsDevBuild() or ns.ChatLevel() == "verbose" then return ns.LEVELS end
@@ -72,7 +79,7 @@ function ns.ChatLevelsOffered()
 end
 function ns.SetChatLevel(level)
   if not LEVEL[level] then return false end
-  db.chatLog = level
+  ns.DB().chatLog = level
   return true
 end
 function ns.Log(level, fmt, ...)
@@ -133,12 +140,14 @@ function ns.Version(folder)
 end
 
 -- Every suite member, known or found: { folder, short, title, installed, loaded, reason, version, seen }.
+-- The demo tour swaps in its own made-up list here (ns.demo.Mods): the one place the hub reads the suite from.
 function SO.Mods()
+  if ns.demo then return ns.demo.Mods() end
   local list, byFolder = {}, {}
   for _, k in ipairs(KNOWN) do
     local folder = k.folders[1]
     for _, f in ipairs(k.folders) do if Info(f) then folder = f; break end end
-    local m = { folder = folder, short = k.short, open = Opener(k), title = PREFIX .. k.short }
+    local m = { folder = folder, short = k.short, open = Opener(k), title = PREFIX .. k.short, cmd = k.cmd }
     list[#list + 1] = m
     for _, f in ipairs(k.folders) do byFolder[f] = m end
   end
@@ -187,7 +196,7 @@ end
 function SO.TabMods()
   local tabs = {}
   for _, m in ipairs(SO.Mods()) do if m.loaded then tabs[#tabs + 1] = m end end
-  local recent = db and db.order == "recent"
+  local recent = ns.DB() and ns.DB().order == "recent"
   table.sort(tabs, function(a, b)
     local ta, tb = a.seen and a.seen.at or 0, b.seen and b.seen.at or 0
     if recent and ta ~= tb then return ta > tb end
@@ -215,6 +224,7 @@ f:RegisterEvent("ADDON_LOADED")
 f:RegisterEvent("PLAYER_LOGIN")
 f:SetScript("OnEvent", function(_, event, arg1)
   if event == "ADDON_LOADED" and arg1 == ADDON then
+    ns.freshInstall = StandingOrdersDB == nil -- no saved data at all: the Welcome popup (WhatsNew.lua)
     StandingOrdersDB = StandingOrdersDB or {}
     db = StandingOrdersDB
     db.seen = db.seen or {} -- [folder] = { version, at, previous }

@@ -1,7 +1,7 @@
 // Checks a release zip before it's uploaded (dev-routine's verifyPackage stage, and the Release workflow):
 //   node tools/check-zip.js dist/StandingOrders-1.2.0.zip [--version 1.2.0]
 // One top-level StandingOrders/ folder, the .toc's version filled in (not @project-version@), every file the .toc
-// lists and every file in the repo's addon folder, LICENSE.txt, and no dev files. Exits 0 when the zip is good. Same checks as Waterboy's.
+// lists and every file in the repo's addon folder, LICENSE.txt, and no dev files (DemoShots.lua included). Exits 0 when the zip is good. Same checks as Waterboy's.
 const { execFileSync } = require("child_process");
 const fs = require("fs"), os = require("os"), path = require("path");
 
@@ -31,7 +31,8 @@ try {
   const listed = toc.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith("#")).map((l) => l.trim());
   // Every file the .toc lists, plus every file in the repo's addon folder (Bindings.xml, LICENSE.txt, Icon.tga...).
   const srcDir = path.join(__dirname, "..", ADDON);
-  const inRepo = fs.existsSync(srcDir) ? fs.readdirSync(srcDir).filter((f) => fs.statSync(path.join(srcDir, f)).isFile()) : [];
+  const DEV_ONLY = ["DemoShots.lua"]; // the dev-only screenshot mode (the .toc's #@do-not-package@ block)
+  const inRepo = fs.existsSync(srcDir) ? fs.readdirSync(srcDir).filter((f) => fs.statSync(path.join(srcDir, f)).isFile() && !DEV_ONLY.includes(f)) : [];
   for (const f of new Set([...listed, ...inRepo, "LICENSE.txt"])) {
     if (!fs.existsSync(path.join(addon, f))) problems.push("missing " + f);
   }
@@ -40,6 +41,7 @@ try {
   walk(addon, "");
   const dev = all.filter((f) => /^(tools|docs|dist|Tests|\.devroutine)\//.test(f) || /\.(ps1|md|js|json)$/i.test(f) || /^\./.test(f));
   if (dev.length) problems.push("dev files: " + dev.join(", "));
+  if (all.some((f) => DEV_ONLY.includes(f)) || /do-not-package|DemoShots/.test(toc)) problems.push("the dev-only screenshot mode (DemoShots.lua) ships");
   console.log(`${zip}: ${all.length} files, version ${version}`);
 } catch (e) {
   problems.push(e.message);

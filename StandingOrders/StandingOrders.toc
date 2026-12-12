@@ -13,3 +13,8 @@
 
 StandingOrders.lua
 UI.lua
+WhatsNew.lua
+Demo.lua
+#@do-not-package@
+DemoShots.lua
+#@end-do-not-package@

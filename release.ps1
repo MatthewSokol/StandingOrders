@@ -49,8 +49,8 @@ New-Item -ItemType Directory -Force $dist | Out-Null
 $zipPath = Join-Path $dist "$addon-$Version.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
-# Tests/ would hold offline specs: players don't need them. LICENSE.txt is already in the addon folder.
-$files = @(Get-ChildItem $src -Recurse -File | Where-Object { $_.FullName -notmatch '[\\/]Tests[\\/]' } | ForEach-Object {
+# Tests/ would hold offline specs, and DemoShots.lua is the dev-only screenshot mode: players get neither. LICENSE.txt is already in the addon folder.
+$files = @(Get-ChildItem $src -Recurse -File | Where-Object { $_.FullName -notmatch '[\\/]Tests[\\/]' -and $_.Name -ne 'DemoShots.lua' } | ForEach-Object {
     @{ Path = $_.FullName; Entry = "$addon/" + $_.FullName.Substring($src.Length + 1).Replace('\', '/') }
 })
 
@@ -64,7 +64,7 @@ try {
         $in = [System.IO.File]::OpenRead($f.Path)
         try {
             if ($f.Path -like '*.toc') {
-                $bytes = [Text.Encoding]::UTF8.GetBytes([IO.File]::ReadAllText($f.Path).Replace('@project-version@', $tocVersion))
+                $bytes = [Text.Encoding]::UTF8.GetBytes(([IO.File]::ReadAllText($f.Path) -replace '(?s)#@do-not-package@.*?#@end-do-not-package@\r?\n?', '').Replace('@project-version@', $tocVersion))
                 $out.Write($bytes, 0, $bytes.Length)
             } else { $in.CopyTo($out) }
         } finally { $in.Dispose(); $out.Dispose() }
