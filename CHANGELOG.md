@@ -4,6 +4,11 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
+### Added
+
+- **A two-minute tour of the hub** (`/so demo`): made-up addons in the real window, marked DEMO, one step per feature with Back, Next and End tour. Nothing is saved, and no addon's settings can change during it; each addon's tab offers that addon's own tour. `/so demo next`, `back`, `off`, or a step's name.
+- **Welcome and What's new popups:** a welcome on a fresh install and the highlights after an update, once per version, each with a Take the tour button. `/so whatsnew` shows it again.
+
 ## [1.0.0] - 2026-12-10
 
 First full release: the same addon as the 0.1.0 Beta, promoted after seven days in Beta with no errors and no bug reports.

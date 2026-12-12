@@ -44,3 +44,10 @@ Standing list of everything the next release needs tested in game. Each unit of 
 - 2.5.2 Clicking each tab, and `/so custodian`, switches the raised tab.
 - 2.5.3 The Overview's Version column shows short versions (`1.0.3 dev` style for your dev installs), and the header shows the hub's own the same way. Formatting also auto validated.
 - 2.5.4 `/so status` shows each short version with the raw one in brackets.
+
+### 2.6 Demo tour and What's new
+
+- 2.6.1 [beta] `/so demo`: run the whole tour with Next (5 steps). The window and tour panel show a red DEMO marker; the Overview lists Custodian, Vendor and Mail with made-up versions; step 2's Custodian tab shows a note, not its real settings; nothing opens another addon's settings. Guard also auto validated.
+- 2.6.2 [beta] After the tour (End tour), `/so` shows your real addons, tab order and chat logging level, unchanged. Also auto validated.
+- 2.6.3 [beta] After installing this build, the What's new popup shows once after login (Take the tour, Close); it doesn't come back after /reload. `/so whatsnew` shows it again.
+- 2.6.4 [release] On a Custodian tab in the demo, the "Start Custodian's tour" button ends the hub's tour and starts `/soc demo`.

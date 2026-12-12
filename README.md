@@ -22,6 +22,7 @@ Standing Orders is a set of small addons that each work on their own. This hub g
 - **Chat logging you pick:** off, basic or verbose, for the hub's own messages. It starts at off.
 - **Each addon's icon** on its row and tab.
 - **Nothing to set up:** install it next to the others and type `/so`.
+- **A two-minute tour** (`/so demo`) with made-up addons, and a short What's new after each update.
 
 ## What makes Standing Orders different
 
@@ -45,11 +46,14 @@ Standing Orders is a set of small addons that each work on their own. This hub g
 
 ## How to use it
 
+New here? Type `/so demo` for a two-minute tour of every feature.
+
 - `/so` opens or closes the window. Esc closes it too. It's also under Esc > Options > AddOns > Standing Orders.
 - `/so settings` (or `/so options`) opens the hub's own settings on the Overview tab.
 - `/so custodian`, `/so vendor` or `/so mail` opens that addon's tab directly.
 - `/so status` lists the addons and their versions in chat.
 - `/so log off`, `/so log basic` or `/so log verbose` sets how much the hub says in chat; `/so log` shows the current level.
+- `/so demo` starts the tour (`/so demo next`, `back`, `off`); `/so whatsnew` shows what's new in this version.
 
 ## Game versions
 
@@ -66,6 +70,10 @@ WoW Forever.
 - **Slash commands:** `/so` (or `/standingorders`) opens or closes the window; `/so settings` or `/so options` opens the hub's settings on the Overview tab; `/so custodian`, `/so vendor` and `/so mail` open that addon's tab; `/so status` lists the addons and versions in chat.
 - **Chat logging:** `/so log off|basic|verbose` and a Chat logging dropdown on the Overview tab set how much the hub says in chat. Basic notes when a Standing Orders addon was updated; verbose adds which Options pages it found. A fresh install starts at off, and a level you choose is never reset. Command replies always show.
 - **Older folder names:** works with the addons' earlier folders too (Faves, SellAll, MailAll, StandingOrders_Quartermaster).
+
+### In Beta
+
+- **Demo tour** (`/so demo`) and the **Welcome and What's new popups** (`/so whatsnew`).
 
 <!-- feature-status:end -->
 

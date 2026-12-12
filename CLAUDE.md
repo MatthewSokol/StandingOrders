@@ -17,3 +17,18 @@ Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill. wow-mod-d
 - "Recently updated" = when the hub first saw an addon's current version (`StandingOrdersDB.seen`), since addons carry no release date.
 
 Releasing: see `RELEASING.md`. Every candidate ships as a CurseForge Beta from a pushed plain `vX.Y.Z` tag on main (`.github/workflows/release.yml`); `promote.yml` turns that Beta into a Release on the user's go-ahead. The addon's names for all release tooling are in `tools/addon.json`.
+
+
+## Demo
+
+`/so demo` (Demo.lua): a made-up suite through `SO.Mods` and an in-memory settings copy through `ns.DB()`, so nothing is saved. Each addon's tab shows a note and a button for that addon's own tour (`/soc demo`, `/sov demo`, `/som demo`) instead of its real Options page; `ns.Refused` (UI.lua) guards everything that reaches another addon. `/so demo shots` (DemoShots.lua, dev only, never packaged) hides the DEMO marker.
+
+| Step | What it shows | Screenshot |
+| --- | --- | --- |
+| `overview` | Custodian and Vendor loaded, Mail disabled, versions and dates | overview.png |
+| `tabs` | Custodian's tab, with the hand-off to its own tour | none (real tabs: custodian-tab.png) |
+| `order` | Recently updated first: Vendor's tab moves first | none |
+| `logging` | The Chat logging dropdown | chat-logging.png |
+| `finish` | How to start for real, and the addons' own tours | none |
+
+Welcome and What's new: `WhatsNew.lua` (highlights newest first; `node tools/run.js` checks each version has a CHANGELOG entry). Add a version's lines when its candidate is made.
