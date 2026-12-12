@@ -11,7 +11,7 @@ end
 
 local frames = {}
 local M = {}
-local FIELDS = { TitleText = true, text = true, Text = true, name = true, Left = true }
+local FIELDS = { TitleText = true, text = true, Text = true, name = true, Left = true, CloseButton = true }
 local MT = { __index = function(_, k) if FIELDS[k] or k:sub(1, 1) == "_" then return nil end; return M[k] or function() end end }
 local function New(kind, name, parent)
   local f = setmetatable({ _kind = kind, _parent = parent, _shown = true, _scripts = {}, _text = "", _h = 100, _w = 100 }, MT)
@@ -318,6 +318,113 @@ ok(opened == StandingOrdersQuartermaster, "opens Custodian through its Quarterma
 SellAll = { OpenSettings = function(self) opened = self end }
 mods.SellAll.open()
 ok(opened == SellAll, "opens settings through the old API global")
+
+---------------------------------------------------------------------------------------------------
+-- The demo tour: made-up suite in the real window, in-memory settings, the guard, markers, hand-off.
+
+local function Shown(f) return f and f._shown end
+local function AllMarkers(on)
+  for _, fs in ipairs(ns.markers) do if Shown(fs) ~= on then return false end end
+  return #ns.markers >= 2
+end
+local realMods = {}
+for _, m in ipairs(SO.Mods()) do realMods[m.folder] = m end
+db.order, db.chatLog = "alpha", "basic"
+local seenBefore = db.seen.StandingOrders_Custodian.at
+ok(AllMarkers(false), "demo: no DEMO marker before the tour")
+printed = {}
+SlashCmdList.STANDINGORDERS("demo")
+ok(ns.demo and win:IsShown() and ns.ShownPage() == "overview" and Shown(StandingOrdersTour), "/so demo: tour panel and the window on the Overview")
+ok(AllMarkers(true), "demo: every hub frame shows the DEMO marker")
+local demoMods = SO.Mods()
+ok(#demoMods == 3 and demoMods[1].demo and demoMods[3].reason == "DISABLED" and not demoMods[3].loaded, "demo: made-up suite, Mail disabled")
+ok(StandingOrdersTour.step and StandingOrdersTour.step._text:find("1/5", 1, true), "tour panel shows the step count")
+ok(#printed >= 2, "demo step prints its chat lines whatever the logging level")
+SlashCmdList.STANDINGORDERS("demo next")
+ok(ns.demo.step == 2 and ns.ShownPage() ~= cmdPage and not cmdPage:IsShown() and cmdPage:GetParent() ~= holder, "demo tabs step: a note, never the real Options page")
+SlashCmdList.STANDINGORDERS("custodian")
+ok(not cmdPage:IsShown() and cmdPage:GetParent() ~= holder, "demo: /so custodian doesn't borrow the real page")
+-- The guard: opening another addon's settings is refused.
+opened = nil
+printed = {}
+realMods.StandingOrders_Custodian.open()
+ok(opened == nil and printed[1] and printed[1]:find("Not in the demo", 1, true), "demo guard refuses opening another addon's settings")
+SlashCmdList.STANDINGORDERS("demo next")
+ok(ns.demo.step == 3 and SO.TabMods()[1].short == "Vendor", "demo order step: recently updated first puts Vendor first")
+SlashCmdList.STANDINGORDERS("log verbose")
+ns.overview.alpha:Click()
+ok(db.order == "alpha" and db.chatLog == "basic", "demo: tab order and chat logging changes stay in memory")
+SlashCmdList.STANDINGORDERS("demo next")
+SlashCmdList.STANDINGORDERS("demo next")
+SlashCmdList.STANDINGORDERS("demo next")
+ok(ns.demo.step == 5, "demo: Next stops at the last step")
+SlashCmdList.STANDINGORDERS("demo back")
+ok(ns.demo.step == 4, "/so demo back")
+SlashCmdList.STANDINGORDERS("demo tabs")
+ok(ns.demo.step == 2, "/so demo <step> jumps to it")
+ns.DemoShots()
+ok(AllMarkers(false), "screenshot mode (dev only) hides the markers")
+ns.DemoShots()
+ok(AllMarkers(true), "and shows them again")
+SlashCmdList.STANDINGORDERS("demo off")
+ok(not ns.demo and not Shown(StandingOrdersTour) and AllMarkers(false), "/so demo off ends it: panel and markers gone")
+ok(db.order == "alpha" and db.chatLog == "basic" and db.seen.StandingOrders_Custodian.at == seenBefore and SO.Mods()[1].demo == nil,
+  "demo off: real settings and suite untouched")
+-- Hand-off to a member's own tour from its demo tab.
+local socArg
+SLASH_SOC1, SlashCmdList.SOC = "/soc", function(a) socArg = a end
+SlashCmdList.STANDINGORDERS("demo tabs")
+local note = ns.ShownPage()
+ok(note and note.open and note.open._text:find("/soc demo", 1, true), "demo tab offers Custodian's own tour")
+note.open:Click()
+ok(socArg == "demo" and not ns.demo, "the button ends the hub's tour and starts /soc demo")
+win:Hide()
+
+---------------------------------------------------------------------------------------------------
+-- Welcome and What's new
+
+local prev
+for _, e in ipairs(ns.WhatsNew) do
+  ok(e.v:match("^%d+%.%d+%.%d+$") and (not prev or ns.CompareVersions(prev, e.v) > 0) and #e >= 1 and #e <= 3,
+    "WhatsNew " .. e.v .. ": valid version, newest first, 1-3 lines")
+  for _, l in ipairs(e) do ok(#l <= 90, "WhatsNew line fits (" .. #l .. " chars)") end
+  prev = e.v
+end
+ok(ns.CoreVersion("candidate/v1.2.0-3-gabc1234") == "1.2.0" and ns.CoreVersion("v1.2.0-beta1") == "1.2.0" and ns.CoreVersion("dev") == nil, "core version of tags and describe output")
+local NEWEST = ns.WhatsNew[1].v
+local function Popup() return StandingOrdersWhatsNew end
+local function Login(version, last, fresh)
+  if Popup() then Popup():Hide() end
+  ADDONS[1][5], db.lastSeenVersion, ns.freshInstall = version, last, fresh
+  Fire("PLAYER_ENTERING_WORLD")
+  return Shown(Popup()) and Popup().heading._text or nil
+end
+ok(Login("v" .. NEWEST, nil, true) == "Welcome to Standing Orders", "fresh install: the Welcome popup")
+Popup().close:Click()
+ok(db.lastSeenVersion == NEWEST and not Shown(Popup()), "closing it saves lastSeenVersion")
+ns.WhatsNewShow(false)
+ok(not Shown(Popup()), "once per version")
+ok(Login("v" .. NEWEST, "0.1.0", false) == "What's new" and Popup().body._text:find(ns.WhatsNew[1][1], 1, true), "upgrade: What's new with the highlights")
+Popup().tour:Click()
+ok(ns.demo and ns.demo.step == 1 and not Shown(Popup()) and db.lastSeenVersion == NEWEST, "Take the tour: the full tour from step 1, version saved")
+ok(Login("v" .. NEWEST, "0.1.0", false) == nil and db.lastSeenVersion == "0.1.0", "no popup during the demo")
+ns.Demo.Stop()
+win:Hide()
+local a, b, c = NEWEST:match("(%d+)%.(%d+)%.(%d+)")
+local patch = ("%s.%s.%d"):format(a, b, c + 1)
+ok(Login("v" .. patch, NEWEST, false) == nil and db.lastSeenVersion == patch, "fix-only patch: no popup, version saved")
+ok(Login("v0.1.0-3-gabc1234", nil, false) == "What's new", "dev build before its tag: shows the newest highlights once")
+Popup().close:Click()
+ok(db.lastSeenVersion == NEWEST and Login("v0.1.0-3-gabc1234", db.lastSeenVersion, false) == nil, "and not on every reload")
+SlashCmdList.STANDINGORDERS("whatsnew")
+ok(Shown(Popup()) and Popup().heading._text == "What's new", "/so whatsnew shows it again")
+db.lastSeenVersion = "0.0.1"
+Popup().close:Click()
+ok(db.lastSeenVersion == "0.0.1", "/so whatsnew saves nothing")
+printed = {}
+SlashCmdList.STANDINGORDERS("help")
+local helpText = table.concat(printed, "\n")
+ok(helpText:find("/so demo", 1, true) and helpText:find("/so whatsnew", 1, true), "help lists demo and whatsnew")
 
 RESULT = table.concat(out, "\n")
 FAILURES = failures

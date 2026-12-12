@@ -51,8 +51,25 @@ function smoke() {
   return failed === 0;
 }
 
+// WhatsNew.lua's versions each have a CHANGELOG.md entry; the newest may wait for its candidate while
+// [Unreleased] has notes.
+function whatsNew() {
+  const wn = fs.readFileSync(path.join(ADDON, "WhatsNew.lua"), "utf8");
+  const log = fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
+  const versions = [...wn.matchAll(/\bv = "([^"]+)"/g)].map((m) => m[1]);
+  const unreleased = (log.match(/^## \[Unreleased\]\s*\n([\s\S]*?)^## \[/m) || [])[1] || "";
+  let ok = versions.length > 0;
+  versions.forEach((v, i) => {
+    if (log.includes("## [" + v + "]")) return;
+    if (i === 0 && unreleased.trim()) return;
+    ok = false; console.log("FAIL  WhatsNew " + v + " has no CHANGELOG.md entry");
+  });
+  console.log(ok ? "whatsnew: every highlighted version is in CHANGELOG.md" : "whatsnew: FAILED");
+  return ok;
+}
+
 const results = [];
-if (what === "all" || what === "check") results.push(check());
+if (what === "all" || what === "check") results.push(check(), whatsNew());
 if (what === "all" || what === "smoke") results.push(smoke());
 const green = results.length > 0 && results.every(Boolean);
 console.log(green ? "GREEN" : "RED");
