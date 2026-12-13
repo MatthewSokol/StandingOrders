@@ -182,16 +182,21 @@ local function CreateOverview()
   for c = 1, 4 do Label(overview, heads[c], "GameFontDisableSmall"):SetPoint("TOPLEFT", COLS[c], -96) end
 
   overview.orderLabel = Label(overview, "Tab order:", "GameFontNormal")
+  -- Tab order is one choice of two: radio buttons (the user's pick), each with its own label, which is
+  -- clickable too. RefreshOverview ticks the one that matches the saved order.
   local function Radio(text, anchor, gap, onClick)
-    local b = CreateFrame("CheckButton", nil, overview, "UICheckButtonTemplate")
+    local b = CreateFrame("CheckButton", nil, overview, "UIRadioButtonTemplate")
     b:SetPoint("LEFT", anchor, "RIGHT", gap, 0)
-    local label = b.Text or b.text
+    local label = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    label:SetPoint("LEFT", b, "RIGHT", 4, 0)
     label:SetText(text)
+    b.label = label
+    b:SetHitRectInsets(0, -((label:GetStringWidth() or 0) + 4), 0, 0) -- the label is part of the button
     b:SetScript("OnClick", function() onClick(); SO.Refresh() end)
     return b
   end
   overview.alpha = Radio("A-Z", overview.orderLabel, 8, function() ns.DB().order = "alpha" end)
-  overview.recent = Radio("Recently updated first", overview.alpha, 120, function() ns.DB().order = "recent" end)
+  overview.recent = Radio("Recently updated first", overview.alpha.label, 16, function() ns.DB().order = "recent" end)
   -- The hub's own chat logging; Verbose shows only on dev builds (or once chosen).
   overview.logLabel = Label(overview, "Chat logging:", "GameFontNormal")
   overview.logLabel:SetPoint("TOPLEFT", overview.orderLabel, "BOTTOMLEFT", 0, -20)

@@ -320,6 +320,20 @@ mods.SellAll.open()
 ok(opened == SellAll, "opens settings through the old API global")
 
 ---------------------------------------------------------------------------------------------------
+-- Tab order is a radio group (the user's pick): one saved choice, one ticked button.
+do
+  SlashCmdList.STANDINGORDERS("settings")
+  local o = ns.overview
+  ok(o.alpha._template == "UIRadioButtonTemplate" and o.recent._template == "UIRadioButtonTemplate", "tab order: radio buttons, not checkboxes")
+  local before = StandingOrdersDB.order
+  o.recent:Click()
+  ok(StandingOrdersDB.order == "recent" and o.recent:GetChecked() and not o.alpha:GetChecked(), "picking Recently updated first saves it and unticks A-Z")
+  o.alpha:Click()
+  ok(StandingOrdersDB.order == "alpha" and o.alpha:GetChecked() and not o.recent:GetChecked(), "picking A-Z saves it and unticks the other")
+  StandingOrdersDB.order = before
+  win:Hide()
+end
+
 -- The demo tour: made-up suite in the real window, in-memory settings, the guard, markers, hand-off.
 
 local function Shown(f) return f and f._shown end
