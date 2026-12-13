@@ -46,6 +46,18 @@ function ns.WhatsNewTitleVersion(lines)
   return version or ns.ShortVersion(ns.Version(ADDON))
 end
 
+-- The Overview heading's version. A release shows its own (1.1.0). A dev build shows the version it's heading for,
+-- the same one What's new announces ("1.1.0 dev", not its last tag "1.0.0 dev"); in the dev-only screenshot mode
+-- just "1.1.0", so listing shots match the release.
+function ns.HeadingVersion()
+  local short = ns.ShortVersion(ns.Version(ADDON))
+  if not ns.IsDevBuild() then return short end
+  local running = ns.RunningVersion()
+  if not running then return short end
+  if ns.demo and ns.demo.shots then return running end
+  return running .. " dev"
+end
+
 -- The highlight lines for versions after `since` (nil: all) up to `upto`, newest first, capped.
 function ns.WhatsNewLines(since, upto)
   local lines, more = {}, false

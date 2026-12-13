@@ -320,6 +320,19 @@ mods.SellAll.open()
 ok(opened == SellAll, "opens settings through the old API global")
 
 ---------------------------------------------------------------------------------------------------
+-- The Overview heading: a release its own version; a dev build the version What's new announces.
+do
+  local keep = ADDONS[1][5]
+  ADDONS[1][5] = "v1.0.0"
+  ok(ns.HeadingVersion() == "1.0.0", "heading: a release shows its own version")
+  ADDONS[1][5] = "v1.0.0-6-gabc1234"
+  ok(ns.HeadingVersion() == ns.WhatsNew[1].v .. " dev", "heading: a dev build shows the coming version, like What's new (" .. ns.HeadingVersion() .. ")")
+  ns.demo = { shots = true }
+  ok(ns.HeadingVersion() == ns.WhatsNew[1].v, "heading: screenshot mode drops \" dev\"")
+  ns.demo = nil
+  ADDONS[1][5] = keep
+end
+
 -- Tab order is a radio group (the user's pick): one saved choice, one ticked button.
 do
   SlashCmdList.STANDINGORDERS("settings")

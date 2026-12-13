@@ -142,7 +142,7 @@ local function LevelText(l) return l:sub(1, 1):upper() .. l:sub(2) end -- "basic
 
 local function RefreshOverview()
   local db = ns.DB()
-  overview.title:SetText(("%s %s"):format(ns.NAME, ns.ShortVersion(ns.Version(ADDON))))
+  overview.title:SetText(("%s %s"):format(ns.NAME, ns.HeadingVersion and ns.HeadingVersion() or ns.ShortVersion(ns.Version(ADDON))))
   local mods = SO.Mods()
   for i, m in ipairs(mods) do
     local r = Row(i)

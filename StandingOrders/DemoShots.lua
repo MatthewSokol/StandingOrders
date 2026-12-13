@@ -10,6 +10,7 @@ function ns.DemoShots(how)
   else
     ns.demo.shots, ns.demo.noPanel = not ns.demo.shots, false
   end
+  ns.SO.Refresh() -- the heading drops " dev" in screenshot mode
   ns.Demo.ShowPanel()
   ns.Print("Screenshot mode %s: the DEMO marker is %s, the tour panel %s.", ns.demo.shots and "on" or "off",
     ns.demo.shots and "hidden" or "shown", ns.demo.noPanel and "hidden" or "shown")
