@@ -26,9 +26,11 @@ Releasing: see `RELEASING.md`. Every candidate ships as a CurseForge Beta from a
 | Step | What it shows | Screenshot |
 | --- | --- | --- |
 | `overview` | Custodian and Vendor loaded, Mail disabled, versions and dates | overview.png |
-| `tabs` | Custodian's tab, with the hand-off to its own tour | none (real tabs: custodian-tab.png) |
+| `tabs` | Custodian's tab, with the hand-off to its own tour | none |
 | `order` | Recently updated first: Vendor's tab moves first | none |
 | `logging` | The Chat logging dropdown | chat-logging.png |
 | `finish` | How to start for real, and the addons' own tours | none |
+| real play: `/so custodian` | Custodian's real Options page in its tab (names hidden) | custodian-tab.png |
+| real play: `/so vendor` | Vendor's real Options page in its tab (names hidden) | vendor-tab.png |
 
 Welcome and What's new: `WhatsNew.lua` (highlights newest first; `node tools/run.js` checks each version has a CHANGELOG entry). Add a version's lines when its candidate is made.
