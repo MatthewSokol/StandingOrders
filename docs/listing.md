@@ -40,6 +40,7 @@ docs/icon.png
 - docs/screenshots/options-page.png | Also under Esc > Options > AddOns > Standing Orders, or type /so.
 - docs/screenshots/tour.png | The two-minute tour: made-up addons in the real window, with a panel that steps you through.
 - docs/screenshots/tour.gif | The tour, step by step (Back, Next, End tour).
+- docs/screenshots/whats-new.png | After each update, a short What's new, with a button for the tour.
 
 ## Description
 README.md
