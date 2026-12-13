@@ -140,9 +140,10 @@ local function ShowPanel()
     if win and win:IsShown() then panel:SetPoint("TOPLEFT", win, "TOPRIGHT", 4, 0)
     else panel:SetPoint("TOP", UIParent, "TOP", 0, -80) end
   end
-  panel:Show()
+  panel[ns.demo.noPanel and "Hide" or "Show"](panel) -- screenshot mode "clean" hides it (DemoShots.lua)
   ns.UpdateMarkers()
 end
+Demo.ShowPanel = ShowPanel -- for DemoShots.lua
 Demo.Panel = function() return panel end -- for the smoke test
 
 ---------------------------------------------------------------------------------------------------
@@ -168,6 +169,7 @@ function Demo.Go(i)
   ns.demo.step = i
   if not panel then CreatePanel() end
   STEPS[i].run() -- opens the frame the step shows, and fills the panel's text
+  SO.Refresh() -- re-lays the tabs for the step's tab order, so a jump back to the Overview shows A-Z again
   ShowPanel() -- then anchors beside that frame
 end
 
@@ -195,7 +197,8 @@ end
 function Demo.Command(arg)
   if arg == "" then return Demo.Start() end
   if arg == "off" or arg == "end" or arg == "stop" then return Demo.Stop() end
-  if arg == "shots" and ns.DemoShots then return ns.DemoShots() end
+  local shots, how = arg:match("^(shots)%s*(%S*)$")
+  if shots and ns.DemoShots then return ns.DemoShots(how) end
   if arg == "next" or arg == "back" then
     if not ns.demo then return Demo.Start() end
     return Demo.Go(ns.demo.step + (arg == "next" and 1 or -1))

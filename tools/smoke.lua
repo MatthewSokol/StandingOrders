@@ -367,6 +367,27 @@ ns.DemoShots()
 ok(AllMarkers(false), "screenshot mode (dev only) hides the markers")
 ns.DemoShots()
 ok(AllMarkers(true), "and shows them again")
+-- The tab strip follows the step's tab order after a jump (order step, then back to the Overview).
+local function TabTexts()
+  local t = {}
+  for _, f in ipairs(frames) do
+    if f._template == "PanelTopTabButtonTemplate" and f._shown and f.Left then t[#t + 1] = f._text end
+  end
+  return table.concat(t, ",")
+end
+SlashCmdList.STANDINGORDERS("demo order")
+local recentTabs = TabTexts()
+SlashCmdList.STANDINGORDERS("demo overview")
+ok(recentTabs == "Overview,Vendor,Custodian" and TabTexts() == "Overview,Custodian,Vendor" and ns.overview.alpha:GetChecked(),
+  "demo: back on the Overview the tabs are A-Z again, matching the A-Z tick (" .. recentTabs .. " then " .. TabTexts() .. ")")
+SlashCmdList.STANDINGORDERS("demo shots clean")
+ok(AllMarkers(false) and not Shown(StandingOrdersTour), "screenshot mode clean: no marker and no tour panel")
+SlashCmdList.STANDINGORDERS("demo next")
+ok(ns.demo.step == 2 and AllMarkers(false) and not Shown(StandingOrdersTour), "and both stay hidden through a step jump")
+SlashCmdList.STANDINGORDERS("demo shots clean")
+ok(AllMarkers(false) and Shown(StandingOrdersTour), "shots clean again brings the panel back, marker still hidden")
+SlashCmdList.STANDINGORDERS("demo shots")
+ok(AllMarkers(true) and Shown(StandingOrdersTour), "shots again: marker and panel back")
 SlashCmdList.STANDINGORDERS("demo off")
 ok(not ns.demo and not Shown(StandingOrdersTour) and AllMarkers(false), "/so demo off ends it: panel and markers gone")
 ok(db.order == "alpha" and db.chatLog == "basic" and db.seen.StandingOrders_Custodian.at == seenBefore and SO.Mods()[1].demo == nil,
@@ -415,8 +436,11 @@ local a, b, c = NEWEST:match("(%d+)%.(%d+)%.(%d+)")
 local patch = ("%s.%s.%d"):format(a, b, c + 1)
 ok(Login("v" .. patch, NEWEST, false) == nil and db.lastSeenVersion == patch, "fix-only patch: no popup, version saved")
 ok(Login("v0.1.0-3-gabc1234", nil, false) == "What's new", "dev build before its tag: shows the newest highlights once")
+ok(Popup().title._text == "Standing Orders " .. NEWEST, "dev build: the title is the newest version shown, not the last tag (" .. tostring(Popup().title._text) .. ")")
 Popup().close:Click()
 ok(db.lastSeenVersion == NEWEST and Login("v0.1.0-3-gabc1234", db.lastSeenVersion, false) == nil, "and not on every reload")
+ADDONS[1][5] = "v" .. patch
+ok(ns.WhatsNewTitleVersion(ns.WhatsNewLines(nil, patch)) == patch, "a release keeps its own number, also a fix-only patch showing older lines")
 SlashCmdList.STANDINGORDERS("whatsnew")
 ok(Shown(Popup()) and Popup().heading._text == "What's new", "/so whatsnew shows it again")
 db.lastSeenVersion = "0.0.1"

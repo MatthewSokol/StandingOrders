@@ -36,6 +36,16 @@ function ns.RunningVersion()
   return core
 end
 
+-- The title's version (whats-new.md section 4): the running X.Y.Z, or the newest entry shown when that's newer.
+-- A dev build's X.Y.Z is its last tag (1.0.0) while it shows the coming version's lines (1.1.0); a release, a
+-- fix-only patch included, keeps its own number.
+function ns.WhatsNewTitleVersion(lines)
+  local version = ns.CoreVersion(ns.Version(ADDON))
+  local newest = lines and lines[1] and lines[1].v
+  if newest and (not version or ns.CompareVersions(newest, version) > 0) then version = newest end
+  return version or ns.ShortVersion(ns.Version(ADDON))
+end
+
 -- The highlight lines for versions after `since` (nil: all) up to `upto`, newest first, capped.
 function ns.WhatsNewLines(since, upto)
   local lines, more = {}, false
@@ -99,7 +109,7 @@ local function Show(kind, lines, more, version)
   if not popup then CreatePopup() end
   if version or not popup:IsShown() then pending = version end -- /so whatsnew over the login popup keeps its save
 
-  popup.title:SetText(("%s %s"):format(ns.NAME, ns.RunningVersion() or ns.ShortVersion(ns.Version(ADDON))))
+  popup.title:SetText(("%s %s"):format(ns.NAME, ns.WhatsNewTitleVersion(lines) or ns.RunningVersion() or ""))
   if kind == "welcome" then
     popup.heading:SetText("Welcome to " .. ns.NAME)
     popup.body:SetText("One window for all your Standing Orders addons: which are installed, their versions, " ..
