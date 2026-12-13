@@ -38,6 +38,8 @@ docs/icon.png
 - docs/screenshots/vendor-tab.png | Switch tabs to change another addon, like what Vendor sells, without leaving the window.
 - docs/screenshots/chat-logging.png | Pick the tab order and how much the hub says in chat, right on the Overview.
 - docs/screenshots/options-page.png | Also under Esc > Options > AddOns > Standing Orders, or type /so.
+- docs/screenshots/tour.png | The two-minute tour: made-up addons in the real window, with a panel that steps you through.
+- docs/screenshots/tour.gif | The tour, step by step (Back, Next, End tour).
 
 ## Description
 README.md

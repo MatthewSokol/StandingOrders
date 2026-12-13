@@ -32,6 +32,12 @@ Standing Orders is a set of small addons that each work on their own. This hub g
 
 ## Screenshots
 
+![The two-minute tour: made-up addons in the real window, with a panel that steps you through.](docs/screenshots/tour.png)
+*The two-minute tour: made-up addons in the real window, with a panel that steps you through.*
+
+![The tour, step by step (Back, Next, End tour).](docs/screenshots/tour.gif)
+*The tour, step by step (Back, Next, End tour).*
+
 ![Each addon gets its own tab with its full settings, the same as in Esc > Options.](docs/screenshots/custodian-tab.png)
 *Each addon gets its own tab with its full settings, the same as in Esc > Options.*
 
