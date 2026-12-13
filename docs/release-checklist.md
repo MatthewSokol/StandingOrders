@@ -51,3 +51,8 @@ Standing list of everything the next release needs tested in game. Each unit of 
 - 2.6.2 [beta] After the tour (End tour), `/so` shows your real addons, tab order and chat logging level, unchanged. Also auto validated.
 - 2.6.3 [beta] After installing this build, the What's new popup shows once after login (Take the tour, Close); it doesn't come back after /reload. `/so whatsnew` shows it again.
 - 2.6.4 [release] On a Custodian tab in the demo, the "Start Custodian's tour" button ends the hub's tour and starts `/soc demo`.
+
+### 2.2.28 Tab order radio buttons (#28)
+
+- 2.2.28.1 [beta] On the /so Overview, Tab order shows two radio buttons, A-Z and Recently updated first, with exactly one picked: the one you had before. Also auto validated.
+- 2.2.28.2 [backlog] Click the other label (not the button): it picks that one, the tabs re-sort, and it stays after /reload.
