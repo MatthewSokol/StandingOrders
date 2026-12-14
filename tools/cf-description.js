@@ -2,7 +2,7 @@
 //   node tools/cf-description.js           write it
 //   node tools/cf-description.js --check   exit 1 if it's out of date with the README (the Checks workflow)
 // CurseForge shows the name as the page title and the logo as the avatar, so both go. The repo is private, so
-// GitHub image links wouldn't load there: the Screenshots section and any other image go too (the screenshots
+// GitHub image links wouldn't load there: images use their CurseForge URLs (docs/cf-images.json) instead (the screenshots
 // belong on the project's Images tab, with the captions from docs/listing.md).
 const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
@@ -10,8 +10,16 @@ const root = path.join(__dirname, "..");
 let md = fs.readFileSync(path.join(root, "README.md"), "utf8").replace(/\r\n/g, "\n");
 md = md.replace(/^# .*\n+/, "");                                   // the page title
 md = md.replace(/^<img\b[^>]*>\n*/gm, "");                           // the logo (CurseForge shows it as the avatar)
-md = md.replace(/\n## Screenshots\n[\s\S]*?(?=\n## |$)/, "\n");     // the Images tab has them
-md = md.replace(/^!\[[^\]]*\]\([^)]*\)\n(\*[^\n]*\*\n)?/gm, "");    // any other image, with its caption line
+// Images: the repo is private, so a README path becomes that image's CurseForge URL from docs/cf-images.json (the
+// project's Images tab). An image without one goes, with its caption line; a section left empty goes too.
+const urls = JSON.parse(fs.readFileSync(path.join(root, "docs", "cf-images.json"), "utf8"));
+const missing = [];
+md = md.replace(/^!\[([^\]]*)\]\(([^)\s]+)\)\n(\*[^\n]*\*\n)?/gm, (all, alt, src, caption) => {
+  if (urls[src]) return `![${alt}](${urls[src]})\n${caption || ""}`;
+  if (!/^https?:/.test(src)) { missing.push(src); return ""; }
+  return all;
+});
+md = md.replace(/\n## Screenshots\n\s*(?=\n## |$)/, "\n");
 md = md.replace(/\[([^\]]+)\]\((?!https?:)[^)]*\)/g, "$1");          // repo-relative and in-page links
 md = md.replace(/\n{3,}/g, "\n\n").trim() + "\n";
 
@@ -25,5 +33,7 @@ if (process.argv.includes("--check")) {
   process.exit(1);
 }
 fs.writeFileSync(out, header + md);
-const left = [...md.replace(/`[^`\n]*`/g, "").matchAll(/!\[|\]\(|\\\||<(?!!--)[a-z]/g)].length;
+if (missing.length) console.log("Left out (no CurseForge URL in docs/cf-images.json yet; upload them on the Images tab): " + missing.join(", "));
+const left = [...md.replace(/`[^`\n]*`/g, "").replace(/!\[[^\]]*\]\(https:\/\/media\.forgecdn\.net\/[^)]*\)/g, "")
+  .matchAll(/!\[|\]\(|\\\||<(?!!--)[a-z]/g)].length;
 console.log(`docs/curseforge-description.md: ${md.length} characters` + (left ? `, ${left} images, links, escaped pipes or tags left: check them` : ""));
