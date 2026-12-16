@@ -9,7 +9,8 @@ local ADDON, ns = ...
 ns.WhatsNew = {
   { v = "1.1.0",
     "A two-minute tour of the hub with made-up addons: type /so demo.",
-    "This popup: what's new after each update, again any time with /so whatsnew." },
+    "This popup: what's new after each update, again any time with /so whatsnew.",
+    "A key to open the hub: Key Bindings, AddOns, Standing Orders." },
 }
 local MAX_LINES = 8
 
