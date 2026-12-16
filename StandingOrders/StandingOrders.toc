@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Standing Orders
 ## Notes: One window for your Standing Orders addons: see which are installed and their versions, and change each one's settings from its own tab.
-## Author: MatthewSokol
+## Author: ViperXpyro
 ## Version: @project-version@
 ## OptionalDeps: StandingOrders_Custodian, StandingOrders_Quartermaster, StandingOrders_Vendor, StandingOrders_Mail, Faves, SellAll, MailAll, !Mechanic
 ## SavedVariables: StandingOrdersDB
