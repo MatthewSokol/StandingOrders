@@ -13,6 +13,13 @@ Standing Orders is a set of small addons that each work on their own. This hub g
 
 ![Every Standing Orders addon in one list: loaded or not, its version, and when you got it.](https://media.forgecdn.net/attachments/2301/608/overview-png.png)
 
+## What makes Standing Orders different
+
+- **One set of marks for selling and mailing:** mark an item once in Custodian. Vendor sells what you marked Junk, Mail sends what you marked Mail, and both skip what you protected.
+- **Every member in one window:** which Standing Orders addons you have, their versions and the day you got each, with any one's settings a tab away.
+- **The real settings, not a copy:** each tab is the addon's own Options page, so a change made here is the same change as in Esc > Options.
+- **Small pieces, nothing forced:** each addon works on its own, and the hub changes nothing in them. Install only the ones you want.
+
 ## Features
 
 - **Overview:** every Standing Orders addon, installed or not, enabled or disabled, with its version and when you got that version. The hub's own version is in the header.
@@ -22,12 +29,6 @@ Standing Orders is a set of small addons that each work on their own. This hub g
 - **Each addon's icon** on its row and tab.
 - **Nothing to set up:** install it next to the others and type `/so`.
 - **A two-minute tour** (`/so demo`) with made-up addons, and a short What's new after each update.
-
-## What makes Standing Orders different
-
-- **The real settings, not a copy:** each tab shows the addon's own Options page, so a change made here is the same change as in Esc > Options.
-- **Nothing to break:** it changes nothing in the other addons, and needs none of them. Install only the ones you want.
-- **Know what you're running:** each addon's version and the day you got it, so you can tell when one updated.
 
 ## Screenshots
 
@@ -70,9 +71,13 @@ WoW Forever.
 - **Chat logging:** `/so log off|basic|verbose` and a Chat logging dropdown on the Overview tab set how much the hub says in chat. Basic notes when a Standing Orders addon was updated; verbose adds which Options pages it found. A fresh install starts at off, and a level you choose is never reset. Command replies always show.
 - **Older folder names:** works with the addons' earlier folders too (Faves, SellAll, MailAll, StandingOrders_Quartermaster).
 
-### In Beta
+### In development
 
-- **Demo tour** (`/so demo`) and the **Welcome and What's new popups** (`/so whatsnew`).
+Done, not released yet.
+
+- **Key binding:** Esc > Options > Key Bindings > Standing Orders has "Open or close Standing Orders". The hub is also in the AddOns compartment button on clients that have one.
+- **A two-minute tour of the hub** (`/so demo`): made-up addons in the real window, marked DEMO, one step per feature with Back, Next and End tour. Nothing is saved, and no addon's settings can change during it; each addon's tab offers that addon's own tour. `/so demo next`, `back`, `off`, or a step's name.
+- **Welcome and What's new popups:** a welcome on a fresh install and the highlights after an update, once per version, each with a Take the tour button. `/so whatsnew` shows it again.
 
 <!-- feature-status:end -->
 

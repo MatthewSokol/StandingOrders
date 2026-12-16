@@ -81,9 +81,13 @@ WoW Forever.
 - **Chat logging:** `/so log off|basic|verbose` and a Chat logging dropdown on the Overview tab set how much the hub says in chat. Basic notes when a Standing Orders addon was updated; verbose adds which Options pages it found. A fresh install starts at off, and a level you choose is never reset. Command replies always show.
 - **Older folder names:** works with the addons' earlier folders too (Faves, SellAll, MailAll, StandingOrders_Quartermaster).
 
-### In Beta
+### In development
 
-- **Demo tour** (`/so demo`) and the **Welcome and What's new popups** (`/so whatsnew`).
+Done, not released yet.
+
+- **Key binding:** Esc > Options > Key Bindings > Standing Orders has "Open or close Standing Orders". The hub is also in the AddOns compartment button on clients that have one.
+- **A two-minute tour of the hub** (`/so demo`): made-up addons in the real window, marked DEMO, one step per feature with Back, Next and End tour. Nothing is saved, and no addon's settings can change during it; each addon's tab offers that addon's own tour. `/so demo next`, `back`, `off`, or a step's name.
+- **Welcome and What's new popups:** a welcome on a fresh install and the highlights after an update, once per version, each with a Take the tour button. `/so whatsnew` shows it again.
 
 <!-- feature-status:end -->
 
