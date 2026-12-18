@@ -38,12 +38,6 @@ Standing Orders is a set of small addons that each work on their own. This hub g
 ![Switch tabs to change another addon, like what Vendor sells, without leaving the window.](https://media.forgecdn.net/attachments/2301/609/vendor-tab-png.png)
 *Switch tabs to change another addon, like what Vendor sells, without leaving the window.*
 
-![Pick the tab order and how much the hub says in chat, right on the Overview.](https://media.forgecdn.net/attachments/2301/605/chat-logging-png.png)
-*Pick the tab order and how much the hub says in chat, right on the Overview.*
-
-![Also under Esc > Options > AddOns > Standing Orders, or type /so.](https://media.forgecdn.net/attachments/2301/607/options-page-png.png)
-*Also under Esc > Options > AddOns > Standing Orders, or type /so.*
-
 ## How to use it
 
 New here? Type `/so demo` for a two-minute tour of every feature.

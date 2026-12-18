@@ -39,20 +39,11 @@ Standing Orders is a set of small addons that each work on their own. This hub g
 ![The tour, step by step (Back, Next, End tour).](docs/screenshots/tour.gif)
 *The tour, step by step (Back, Next, End tour).*
 
-![After each update, a short What's new, with a button for the tour.](docs/screenshots/whats-new.png)
-*After each update, a short What's new, with a button for the tour.*
-
 ![Each addon gets its own tab with its full settings, the same as in Esc > Options.](docs/screenshots/custodian-tab.png)
 *Each addon gets its own tab with its full settings, the same as in Esc > Options.*
 
 ![Switch tabs to change another addon, like what Vendor sells, without leaving the window.](docs/screenshots/vendor-tab.png)
 *Switch tabs to change another addon, like what Vendor sells, without leaving the window.*
-
-![Pick the tab order and how much the hub says in chat, right on the Overview.](docs/screenshots/chat-logging.png)
-*Pick the tab order and how much the hub says in chat, right on the Overview.*
-
-![Also under Esc > Options > AddOns > Standing Orders, or type /so.](docs/screenshots/options-page.png)
-*Also under Esc > Options > AddOns > Standing Orders, or type /so.*
 
 ## How to use it
 
