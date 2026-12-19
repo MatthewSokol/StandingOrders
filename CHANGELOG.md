@@ -4,6 +4,8 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-19
+
 ### Fixed
 
 - **Chat logging starts at off on a fresh install,** dev builds included. Only an install that already had saved settings keeps the basic it showed before.
