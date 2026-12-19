@@ -1,0 +1,49 @@
+{
+  "project": 1806459,
+  "readAt": "2026-12-19T19:43:45.231Z",
+  "source": "author pages (read only): description editor, media gallery, relations, general settings",
+  "gallery": [
+    {
+      "title": "Overview",
+      "caption": "Every Standing Orders addon in one list: loaded or not, its version, and when you got it.",
+      "featured": true,
+      "file": "gallery/overview-png.png",
+      "url": "https://media.forgecdn.net/attachments/2301/608/overview-png.png"
+    },
+    {
+      "title": "An addon’s own settings, in its tab",
+      "caption": "Each addon gets its own tab with its full settings, the same as in Esc > Options.",
+      "featured": true,
+      "file": "gallery/custodian-tab-png.png",
+      "url": "https://media.forgecdn.net/attachments/2301/606/custodian-tab-png.png"
+    },
+    {
+      "title": "Switch between addons",
+      "caption": "Switch tabs to change another addon, like what Vendor sells, without leaving the window.",
+      "featured": false,
+      "file": "gallery/vendor-tab-png.png",
+      "url": "https://media.forgecdn.net/attachments/2301/609/vendor-tab-png.png"
+    },
+    {
+      "title": "Tab order and chat logging",
+      "caption": "Pick the tab order and how much the hub says in chat, right on the Overview.",
+      "featured": false,
+      "file": "gallery/chat-logging-png.png",
+      "url": "https://media.forgecdn.net/attachments/2301/605/chat-logging-png.png"
+    },
+    {
+      "title": "In Esc > Options too",
+      "caption": "Also under Esc > Options > AddOns > Standing Orders, or type /so.",
+      "featured": false,
+      "file": "gallery/options-page-png.png",
+      "url": "https://media.forgecdn.net/attachments/2301/607/options-page-png.png"
+    }
+  ],
+  "relations": [],
+  "general": {
+    "name": "Standing Orders",
+    "slug": "standing-orders",
+    "summary": "One window for your Standing Orders addons: see which are installed and their versions, and change each one's settings from its own tab.",
+    "mainCategory": "Bags & Inventory"
+  }
+}
