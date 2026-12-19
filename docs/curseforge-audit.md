@@ -21,7 +21,7 @@ Every change made to this project's CurseForge pages through the browser: the pl
   - 10.4.4 Relations: add Optional dependency Standing Orders: Professional (released 1.0.0, CurseForge project 1840688; the hub shows it as a member when it is installed)
 - **Approved:** 14 of 14 rows ticked on the plan page and "Proceed with UI driven update" clicked 2026-12-19 18:59 UTC (ticked content matched each row's hash). Then every row of sections 3-15 was approved in chat: "Ok all are approved, run them all then give me the validation page".
 - **Backup:** `docs/curseforge-backup/2026-12-19/`: the live description, gallery (images, titles, captions, featured), relations and general settings as read at 19:43 UTC, before any change.
-- **Done (20:25 UTC):** signed in and on project 1806459 checked first; then:
+- **Done (2026-12-19, after the backup above; finished by 20:10 UTC):** signed in and on project 1806459 checked first; then:
   - 10.1.1-10.1.5 deleted 5
   - 10.2.1-10.2.5 uploaded 5; titles, captions, featured read back
   - 10.4.1-10.4.4 Custodian, Vendor, Mail, Professional as Optional Dependencies; reload lists all 4
