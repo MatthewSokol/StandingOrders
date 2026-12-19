@@ -4,10 +4,6 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
-### Added
-
-- **Key binding:** Esc > Options > Key Bindings > Standing Orders has "Open or close Standing Orders". The hub is also in the AddOns compartment button on clients that have one.
-
 ### Fixed
 
 - **Chat logging starts at off on a fresh install,** dev builds included. Only an install that already had saved settings keeps the basic it showed before.
@@ -21,6 +17,18 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 - **A two-minute tour of the hub** (`/so demo`): made-up addons in the real window, marked DEMO, one step per feature with Back, Next and End tour. Nothing is saved, and no addon's settings can change during it; each addon's tab offers that addon's own tour. `/so demo next`, `back`, `off`, or a step's name.
 - **Welcome and What's new popups:** a welcome on a fresh install and the highlights after an update, once per version, each with a Take the tour button. `/so whatsnew` shows it again.
+- **Key binding:** Esc > Options > Key Bindings > Standing Orders has "Open or close Standing Orders". The hub is also in the AddOns compartment button on clients that have one.
+
+### Known issues
+
+Not yet confirmed in a release test (they pass the automated checks, but their in-game checklist rows aren't ticked):
+
+- Clean install and upgrade from 1.0.0 (settings, tab order and "Version since" dates kept).
+- The two-minute tour (`/so demo`), its DEMO marker, and your real settings unchanged after it.
+- The What's new popup once after login, and each addon tab's "Start ... tour" button.
+- Tab order radio buttons, `/so help` and the unknown-command line.
+- The key binding and the AddOns compartment entry.
+- Each addon tab gives its page back to Esc > Options; chat logging level kept after updates.
 
 ## [1.0.0] - 2026-12-10
 

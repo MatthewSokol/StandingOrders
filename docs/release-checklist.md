@@ -11,16 +11,16 @@ Feature ideas aren't test rows: they live in [BACKLOG.md](../BACKLOG.md).
 
 ## 1 Smoke (every release)
 
-- 1.1 [beta] `/so` opens and closes the window; Esc closes it.
+- 1.1 [backlog] `/so` opens and closes the window; Esc closes it.
 - 1.2 [backlog] `/so status` lists every Standing Orders addon with its version.
 - 1.3 [backlog] `/so settings` and `/so options` both open the settings (Overview tab, with the tab order). Also auto validated.
-- 1.4 [release] Each loaded addon's tab shows its settings; switching tabs and closing the window give each page back to Esc > Options.
-- 1.5 [release] Chat logging: a fresh install starts at Off; your saved Basic or Verbose stays after updates. `/so log basic` and the Overview dropdown change it, and it stays after /reload. Level logic also auto validated.
+- 1.4 [backlog] Each loaded addon's tab shows its settings; switching tabs and closing the window give each page back to Esc > Options.
+- 1.5 [backlog] Chat logging: a fresh install starts at Off; your saved Basic or Verbose stays after updates. `/so log basic` and the Overview dropdown change it, and it stays after /reload. Level logic also auto validated.
 - 1.6 [backlog] Listing: every bullet in "What makes Standing Orders different" is still true for this release (README and the CurseForge description).
-- 1.7 [release] Bare command and help (sm-help): `/so` opens the window; `/so help` and `/so ?` list every command; `/so foo` prints one "Unknown command" line. Also auto validated.
+- 1.7 [backlog] Bare command and help (sm-help): `/so` opens the window; `/so help` and `/so ?` list every command; `/so foo` prints one "Unknown command" line. Also auto validated.
 - 1.8 [backlog] Ways to open the window: `/so`, the Open button on its Options page, its key binding, and the AddOns compartment button where the client has one.
-- 1.9 [beta] Clean install: with no StandingOrders saved data, the hub loads, `/so` opens the Overview, and chat logging is Off.
-- 1.10 [beta] Upgrade from the last release (the last Beta until the first Release): install over it; tab order, chat logging and "Version since" dates are kept.
+- 1.9 [backlog] Clean install: with no StandingOrders saved data, the hub loads, `/so` opens the Overview, and chat logging is Off.
+- 1.10 [backlog] Upgrade from the last release (the last Beta until the first Release): install over it; tab order, chat logging and "Version since" dates are kept.
 
 ## 2 Changes since the last release
 
@@ -46,7 +46,7 @@ Feature ideas aren't test rows: they live in [BACKLOG.md](../BACKLOG.md).
 
 - 2.4.1 [backlog] `/so log` says the current level: your saved one, or basic if this dev install had none saved (one-time upgrade). Also auto validated.
 - 2.4.2 [backlog] `/so log off`, then `/so log verbose`: each says the new level; the Overview's Chat logging dropdown follows. Also auto validated.
-- 2.4.3 [release] Pick Basic in the Overview dropdown (it offers Off, Basic, Verbose on this dev install): it sticks after /reload.
+- 2.4.3 [backlog] Pick Basic in the Overview dropdown (it offers Off, Basic, Verbose on this dev install): it sticks after /reload.
 - 2.4.4 [backlog] At verbose, a /reload prints which Options pages the hub found.
 - 2.4.5 [backlog] `/so status` and `/so help` still print at off.
 
@@ -59,14 +59,14 @@ Feature ideas aren't test rows: they live in [BACKLOG.md](../BACKLOG.md).
 
 ### 2.6 Demo tour and What's new
 
-- 2.6.1 [beta] `/so demo`: run the whole tour with Next (5 steps). The window and tour panel show a red DEMO marker; the Overview lists Custodian, Vendor and Mail with made-up versions; step 2's Custodian tab shows a note, not its real settings; nothing opens another addon's settings. Guard also auto validated.
-- 2.6.2 [release] After the tour (End tour), `/so` shows your real addons, tab order and chat logging level, unchanged. Also auto validated.
-- 2.6.3 [beta] After installing this build, the What's new popup shows once after login (Take the tour, Close); it doesn't come back after /reload. `/so whatsnew` shows it again.
-- 2.6.4 [release] On a Custodian tab in the demo, the "Start Custodian's tour" button ends the hub's tour and starts `/soc demo`.
+- 2.6.1 [backlog] `/so demo`: run the whole tour with Next (5 steps). The window and tour panel show a red DEMO marker; the Overview lists Custodian, Vendor and Mail with made-up versions; step 2's Custodian tab shows a note, not its real settings; nothing opens another addon's settings. Guard also auto validated.
+- 2.6.2 [backlog] After the tour (End tour), `/so` shows your real addons, tab order and chat logging level, unchanged. Also auto validated.
+- 2.6.3 [backlog] After installing this build, the What's new popup shows once after login (Take the tour, Close); it doesn't come back after /reload. `/so whatsnew` shows it again.
+- 2.6.4 [backlog] On a Custodian tab in the demo, the "Start Custodian's tour" button ends the hub's tour and starts `/soc demo`.
 
 ### 2.2.28 Tab order radio buttons (#28)
 
-- 2.2.28.1 [release] On the /so Overview, Tab order shows two radio buttons, A-Z and Recently updated first, with exactly one picked: the one you had before. Also auto validated.
+- 2.2.28.1 [backlog] On the /so Overview, Tab order shows two radio buttons, A-Z and Recently updated first, with exactly one picked: the one you had before. Also auto validated.
 - 2.2.28.2 [backlog] Click the other label (not the button): it picks that one, the tabs re-sort, and it stays after /reload.
 
 ### 2.2.16 Help and unknown words (#16)
@@ -83,5 +83,5 @@ Feature ideas aren't test rows: they live in [BACKLOG.md](../BACKLOG.md).
 
 ### 2.2.18 Key binding and compartment (#18)
 
-- 2.2.18.1 [release] Esc > Options > Key Bindings lists "Open or close Standing Orders" under AddOns > Standing Orders; bind a key, and it opens and closes the window. Call also auto validated.
+- 2.2.18.1 [backlog] Esc > Options > Key Bindings lists "Open or close Standing Orders" under AddOns > Standing Orders; bind a key, and it opens and closes the window. Call also auto validated.
 - 2.2.18.2 [backlog] If the client shows an AddOns compartment button by the minimap, Standing Orders is in it with its icon, and clicking it opens the window. (Forever may not have one: then nothing shows and nothing breaks.)
