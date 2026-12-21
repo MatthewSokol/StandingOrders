@@ -85,3 +85,9 @@ Feature ideas aren't test rows: they live in [BACKLOG.md](../BACKLOG.md).
 
 - 2.2.18.1 [backlog] [P2] Esc > Options > Key Bindings lists "Open or close Standing Orders" under AddOns > Standing Orders; bind a key, and it opens and closes the window. Call also auto validated.
 - 2.2.18.2 [backlog] [P4] If the client shows an AddOns compartment button by the minimap, Standing Orders is in it with its icon, and clicking it opens the window. (Forever may not have one: then nothing shows and nothing breaks.)
+
+### 2.2.31 LagLens reports (#31)
+
+- 2.2.31.1 [beta] [P1] After a full restart (new file in the TOC), with LagLens on: no Lua errors, and `/laglens api` lists StandingOrders with addons, members, pages and scanWorstMs.
+- 2.2.31.2 [release] [P2] A few days of play with LagLens on: no LagLens snapshot names StandingOrders (a watch trigger or in cpu.top), and its watch log stays under a few ms. Checked from LagLens.lua after the game exits.
+- 2.2.31.3 [backlog] [P4] With LagLens off or not installed, `/so` works as before.
