@@ -7,9 +7,10 @@ local now = GetTimePreciseSec
 -- Work, counted where it happens.
 function ns.LagCount(key, n) if LL and LL.Count then LL.Count(ADDON, key, n) end end
 
--- The suite scan (SO.Mods): every installed addon is read once per scan. The worst scan of the
--- last minute stays readable, with its age, so reading it never changes it.
-local scan = { addons = 0, members = 0, loaded = 0, worstMs = 0, worstAt = nil }
+-- The suite scan (SO.Mods): every installed addon is read once per scan. The slowest scan of the
+-- last minute stays readable, with its age, and reading it never changes it: a sliding-window
+-- maximum, scans oldest first, each slower than the next (exact, with no cap).
+local scan = { addons = 0, members = 0, loaded = 0, ms = {}, at = {} }
 ns.lagScan = scan -- for the smoke test
 
 function ns.ScanStart() return now and now() or nil end
@@ -19,7 +20,10 @@ function ns.ScanDone(t0, addons, members, loaded)
   ns.LagCount("scan", 1)
   if not (t0 and now and GetTime) then return end
   local ms, t = (now() - t0) * 1000, GetTime()
-  if not scan.worstAt or ms >= scan.worstMs or t - scan.worstAt > 60 then scan.worstMs, scan.worstAt = ms, t end
+  local m, a = scan.ms, scan.at
+  while #m > 0 and m[#m] <= ms do m[#m], a[#a] = nil, nil end -- outranked by a later scan as slow or slower
+  m[#m + 1], a[#a + 1] = ms, t
+  while t - a[1] > 60 do table.remove(m, 1); table.remove(a, 1) end -- the newest always stays
 end
 
 local function TabKind(window)
@@ -34,13 +38,16 @@ function ns.LagState()
   local pages = 0
   for _ in pairs(ns.pages or {}) do pages = pages + 1 end
   local window = StandingOrdersFrame
+  -- The first kept scan of the last minute is its slowest; with none that recent, the newest, with its age.
+  local m, a, i, tNow = scan.ms, scan.at, 1, GetTime and GetTime()
+  while tNow and i < #a and tNow - a[i] > 60 do i = i + 1 end
   return {
     addons = scan.addons,                 -- installed addons read by the last scan
     members = scan.members,               -- Standing Orders addons in the last scan
     loaded = scan.loaded,                 -- of those, loaded
     pages = pages,                        -- Options pages the hub found to show in tabs
-    scanWorstMs = math.floor(scan.worstMs * 100 + 0.5) / 100,
-    scanWorstAge = (scan.worstAt and GetTime) and math.floor(GetTime() - scan.worstAt) or -1,
+    scanWorstMs = m[i] and math.floor(m[i] * 100 + 0.5) / 100 or 0,
+    scanWorstAge = (tNow and a[i]) and math.floor(tNow - a[i]) or -1,
     window = window and window:IsShown() or false,
     tab = TabKind(window),                -- "overview", "addon" (a borrowed page) or "none"
     demo = ns.demo and true or false,
