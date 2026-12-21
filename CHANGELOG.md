@@ -4,6 +4,10 @@ All notable changes to Standing Orders. Format: `## [version] - date`, then `###
 
 ## [Unreleased]
 
+### Added
+
+- **LagLens reports:** with LagLens installed, the hub reports its addon scans and the Options pages it shows in tabs, plus its state (how many addons it read, its slowest scan of the last minute, which tab is open), so a lag snapshot shows what the hub was doing. It does nothing without LagLens.
+
 ## [1.1.0] - 2026-12-19
 
 ### Fixed

@@ -94,6 +94,7 @@ local function Fit(page)
 end
 
 local function Borrow(page)
+  if ns.LagCount then ns.LagCount("borrow", 1) end
   if page:GetParent() ~= holder then borrowed[page] = page:GetParent() or false end
   page:SetParent(holder)
   page:ClearAllPoints()

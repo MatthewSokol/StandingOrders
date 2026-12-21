@@ -118,6 +118,16 @@ print = function(...) printed[#printed + 1] = table.concat({ ... }, " ") end
 ---------------------------------------------------------------------------------------------------
 -- Load and drive
 
+-- A stand-in LagLens (optional dependency): records what the hub reports.
+local lag = { counts = {}, provider = nil }
+LagLens = {
+  Count = function(addon, key, n) lag.counts[addon .. ":" .. key] = (lag.counts[addon .. ":" .. key] or 0) + (n or 1) end,
+  Provide = function(addon, fn) lag.provider = addon == "StandingOrders" and fn or lag.provider end,
+}
+local clock = 0
+GetTimePreciseSec = function() clock = clock + 0.001; return clock end
+GetTime = function() return clock end
+
 local ns = {}
 for _, file in ipairs(FILES) do
   local chunk, err = load(file[2], "@" .. file[1])
@@ -505,6 +515,30 @@ printed = {}
 SlashCmdList.STANDINGORDERS("help")
 local helpText = table.concat(printed, "\n")
 ok(helpText:find("/so demo", 1, true) and helpText:find("/so whatsnew", 1, true), "help lists demo and whatsnew")
+
+-- LagLens reports (guarded calls; a stand-in LagLens is loaded above)
+ok(lag.provider ~= nil, "LagLens: the hub registers its state at load")
+ok((lag.counts["StandingOrders:scan"] or 0) > 0, "LagLens: suite scans are counted")
+ok((lag.counts["StandingOrders:borrow"] or 0) > 0, "LagLens: borrowed Options pages are counted")
+local st = lag.provider("api")
+local plain = true
+for _, v in pairs(st) do local t = type(v); if t ~= "number" and t ~= "boolean" and t ~= "string" then plain = false end end
+ok(plain and st.members >= 3 and st.addons == #ADDONS and st.scanWorstMs >= 0,
+  "LagLens: state is a small plain table (members " .. tostring(st.members) .. ", addons " .. tostring(st.addons) .. ")")
+ok(lag.provider("api").scanWorstMs == st.scanWorstMs and lag.provider("api").scanWorstAge >= 0, "LagLens: reading the state doesn't change it")
+-- Slowest scan of the last minute: scans of 10 ms at t=0, 8 ms at t=50, 1 ms at t=61; read at t=62.
+-- (The stand-in clock ticks 1 ms per GetTimePreciseSec call, so ages can floor one second lower.)
+do
+  local function Scan(at, ms) clock = at - ms / 1000; local t0 = ns.ScanStart(); clock = at; ns.ScanDone(t0, 5, 4, 2) end
+  local base = clock + 1000
+  Scan(base, 10); Scan(base + 50, 8); Scan(base + 61, 1)
+  clock = base + 62
+  local s = lag.provider("snapshot")
+  ok(math.abs(s.scanWorstMs - 8) < 0.05 and (s.scanWorstAge == 11 or s.scanWorstAge == 12), "LagLens: the slowest scan of the last minute wins (" .. s.scanWorstMs .. " ms, " .. s.scanWorstAge .. " s ago)")
+  clock = base + 200
+  s = lag.provider("snapshot")
+  ok(math.abs(s.scanWorstMs - 1) < 0.05 and (s.scanWorstAge == 138 or s.scanWorstAge == 139), "LagLens: with no scan in the last minute, the newest with its age")
+end
 
 RESULT = table.concat(out, "\n")
 FAILURES = failures
