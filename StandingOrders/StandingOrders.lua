@@ -144,6 +144,7 @@ end
 -- The demo tour swaps in its own made-up list here (ns.demo.Mods): the one place the hub reads the suite from.
 function SO.Mods()
   if ns.demo then return ns.demo.Mods() end
+  local t0 = ns.ScanStart and ns.ScanStart()
   local list, byFolder = {}, {}
   for _, k in ipairs(KNOWN) do
     local folder = k.folders[1]
@@ -152,7 +153,8 @@ function SO.Mods()
     list[#list + 1] = m
     for _, f in ipairs(k.folders) do byFolder[f] = m end
   end
-  for i = 1, (GetNumAddOns and GetNumAddOns() or 0) do
+  local numAddOns = GetNumAddOns and GetNumAddOns() or 0
+  for i = 1, numAddOns do
     local folder = (GetAddOnInfo(i))
     local title = folder and Info(folder)
     if title and folder ~= ADDON and not byFolder[folder] and title:sub(1, #PREFIX) == PREFIX then
@@ -170,6 +172,11 @@ function SO.Mods()
     local icon = m.installed and GetMeta and GetMeta(m.folder, "IconTexture")
     m.icon = icon ~= "" and icon or nil -- the addon's own ## IconTexture, shown on its row and tab
     m.seen = db and db.seen[m.folder]
+  end
+  if ns.ScanDone then
+    local loaded = 0
+    for _, m in ipairs(list) do if m.loaded then loaded = loaded + 1 end end
+    ns.ScanDone(t0, numAddOns, #list, loaded)
   end
   return list
 end
