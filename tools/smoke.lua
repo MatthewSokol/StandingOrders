@@ -118,6 +118,16 @@ print = function(...) printed[#printed + 1] = table.concat({ ... }, " ") end
 ---------------------------------------------------------------------------------------------------
 -- Load and drive
 
+-- A stand-in LagLens (optional dependency): records what the hub reports.
+local lag = { counts = {}, provider = nil }
+LagLens = {
+  Count = function(addon, key, n) lag.counts[addon .. ":" .. key] = (lag.counts[addon .. ":" .. key] or 0) + (n or 1) end,
+  Provide = function(addon, fn) lag.provider = addon == "StandingOrders" and fn or lag.provider end,
+}
+local clock = 0
+GetTimePreciseSec = function() clock = clock + 0.001; return clock end
+GetTime = function() return clock end
+
 local ns = {}
 for _, file in ipairs(FILES) do
   local chunk, err = load(file[2], "@" .. file[1])
@@ -505,6 +515,17 @@ printed = {}
 SlashCmdList.STANDINGORDERS("help")
 local helpText = table.concat(printed, "\n")
 ok(helpText:find("/so demo", 1, true) and helpText:find("/so whatsnew", 1, true), "help lists demo and whatsnew")
+
+-- LagLens reports (guarded calls; a stand-in LagLens is loaded above)
+ok(lag.provider ~= nil, "LagLens: the hub registers its state at load")
+ok((lag.counts["StandingOrders:scan"] or 0) > 0, "LagLens: suite scans are counted")
+ok((lag.counts["StandingOrders:borrow"] or 0) > 0, "LagLens: borrowed Options pages are counted")
+local st = lag.provider("api")
+local plain = true
+for _, v in pairs(st) do local t = type(v); if t ~= "number" and t ~= "boolean" and t ~= "string" then plain = false end end
+ok(plain and st.members >= 3 and st.addons == #ADDONS and st.scanWorstMs >= 0,
+  "LagLens: state is a small plain table (members " .. tostring(st.members) .. ", addons " .. tostring(st.addons) .. ")")
+ok(lag.provider("api").scanWorstMs == st.scanWorstMs and lag.provider("api").scanWorstAge >= 0, "LagLens: reading the state doesn't change it")
 
 RESULT = table.concat(out, "\n")
 FAILURES = failures
