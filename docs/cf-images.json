@@ -1,6 +1,8 @@
 {
   "$doc": "CurseForge URLs of the images on the project's Images tab, by their path in this repo. tools/cf-description.js puts these in the description in place of the README's GitHub paths (the repo is private, so those wouldn't load). After uploading or re-uploading an image, copy its URL from the project's gallery page here; an image without one is left out of the description.",
-  "docs/screenshots/overview.png": "https://media.forgecdn.net/attachments/2301/608/overview-png.png",
-  "docs/screenshots/custodian-tab.png": "https://media.forgecdn.net/attachments/2301/606/custodian-tab-png.png",
-  "docs/screenshots/vendor-tab.png": "https://media.forgecdn.net/attachments/2301/609/vendor-tab-png.png"
+  "docs/screenshots/overview.png": "https://media.forgecdn.net/attachments/2438/734/01-overview-png.png",
+  "docs/screenshots/custodian-tab.png": "https://media.forgecdn.net/attachments/2438/737/04-custodian-tab-png.png",
+  "docs/screenshots/vendor-tab.png": "https://media.forgecdn.net/attachments/2438/739/05-vendor-tab-png.png",
+  "docs/screenshots/tour.png": "https://media.forgecdn.net/attachments/2438/735/02-tour-png.png",
+  "docs/screenshots/tour.gif": "https://media.forgecdn.net/attachments/2438/736/03-tour-gif.gif"
 }

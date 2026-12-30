@@ -11,7 +11,7 @@ Standing Orders is a set of small addons that each work on their own. This hub g
 | [Standing Orders: Vendor](https://www.curseforge.com/wow/addons/standing-orders-vendor) | Sell junk, or everything up to a quality you pick, with one click at any vendor | `/sov` |
 | [Standing Orders: Mail](https://www.curseforge.com/wow/addons/standing-orders-mail) | Mail the items you pick to your bank alt from any mailbox | `/som` |
 
-![Every Standing Orders addon in one list: loaded or not, its version, and when you got it.](https://media.forgecdn.net/attachments/2301/608/overview-png.png)
+![Every Standing Orders addon in one list: loaded or not, its version, and when you got it.](https://media.forgecdn.net/attachments/2438/734/01-overview-png.png)
 
 ## What makes Standing Orders different
 
@@ -32,10 +32,16 @@ Standing Orders is a set of small addons that each work on their own. This hub g
 
 ## Screenshots
 
-![Each addon gets its own tab with its full settings, the same as in Esc > Options.](https://media.forgecdn.net/attachments/2301/606/custodian-tab-png.png)
+![The two-minute tour: made-up addons in the real window, with a panel that steps you through.](https://media.forgecdn.net/attachments/2438/735/02-tour-png.png)
+*The two-minute tour: made-up addons in the real window, with a panel that steps you through.*
+
+![The tour, step by step (Back, Next, End tour).](https://media.forgecdn.net/attachments/2438/736/03-tour-gif.gif)
+*The tour, step by step (Back, Next, End tour).*
+
+![Each addon gets its own tab with its full settings, the same as in Esc > Options.](https://media.forgecdn.net/attachments/2438/737/04-custodian-tab-png.png)
 *Each addon gets its own tab with its full settings, the same as in Esc > Options.*
 
-![Switch tabs to change another addon, like what Vendor sells, without leaving the window.](https://media.forgecdn.net/attachments/2301/609/vendor-tab-png.png)
+![Switch tabs to change another addon, like what Vendor sells, without leaving the window.](https://media.forgecdn.net/attachments/2438/739/05-vendor-tab-png.png)
 *Switch tabs to change another addon, like what Vendor sells, without leaving the window.*
 
 ## How to use it
