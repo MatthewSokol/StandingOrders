@@ -36,3 +36,15 @@ Every change made to this project's CurseForge pages through the browser: the pl
 - **Done (2026-12-20, finished by 18:07 UTC):** sign-in checked first; social link added and General saved ("Changes saved successfully"); source set to GitHub with the repo URL and saved. Read back: social link GitHub (type 13) https://github.com/MatthewSokol/StandingOrders; source host GitHub, https://github.com/MatthewSokol/StandingOrders, no automatic packaging.
 - **Not done:** nothing.
 - **Validation:** pending: the validation page, checked in incognito.
+
+## 2027-01-01: LagLens relation (project 1806459)
+
+- **Plan:** https://claude.ai/artifact/RBv2VGv7CW14fE4XV4t4hb, rows 1.1 (default relation) and 1.2 (file 10809621, Standing Orders 1.1.1): LagLens (1888231) as Optional Dependency. Custodian, Vendor, Mail and Professional were already there and stay.
+- **Approved:** both rows ticked and "Proceed with UI driven update" clicked 2027-01-01 23:23 UTC (ticked content matched each row's hash).
+- **Backup:** `docs/curseforge-backup/2027-01-01/`: the default relations, the file's relations and its public release notes, read before the change.
+- **Done:**
+  - 1.1: LagLens added, "Changes saved successfully" 23:28 UTC; a reload lists all 5, each Optional Dependency.
+  - 1.2: LagLens added to file 10809621, submitted 23:29 UTC; the reopened file lists all 5, each Optional Dependency. The form's release notes matched CHANGELOG.md before Submit, and the public notes match the backup after it.
+- **Surprise, corrected before saving:** the type list on the file's dialog first took "Required Dependency" from a click on "Optional Dependency" (it was still opening). Read the chosen type back before "Add to relations".
+- **Not done:** nothing. The public page still listed 4 right after (it lags).
+- **Validation:** pending: the public Relations page, checked in incognito.

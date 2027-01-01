@@ -1,0 +1,53 @@
+{
+  "project": 1806459,
+  "readAt": "2027-01-01T23:27:13.308Z",
+  "defaultRelations": [
+    {
+      "name": "Standing Orders: Professional",
+      "id": 1840688,
+      "type": "Optional Dependency"
+    },
+    {
+      "name": "Standing Orders: Mail (Send to Alts)",
+      "id": 1806477,
+      "type": "Optional Dependency"
+    },
+    {
+      "name": "Standing Orders: Vendor",
+      "id": 1806465,
+      "type": "Optional Dependency"
+    },
+    {
+      "name": "Standing Orders: Custodian",
+      "id": 1806484,
+      "type": "Optional Dependency"
+    }
+  ],
+  "file": {
+    "id": 10809621,
+    "name": "Standing Orders 1.1.1",
+    "type": "Release",
+    "relations": [
+      {
+        "name": "Standing Orders: Professional",
+        "id": 1840688,
+        "type": "Optional Dependency"
+      },
+      {
+        "name": "Standing Orders: Mail (Send to Alts)",
+        "id": 1806477,
+        "type": "Optional Dependency"
+      },
+      {
+        "name": "Standing Orders: Vendor",
+        "id": 1806465,
+        "type": "Optional Dependency"
+      },
+      {
+        "name": "Standing Orders: Custodian",
+        "id": 1806484,
+        "type": "Optional Dependency"
+      }
+    ]
+  }
+}
