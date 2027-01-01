@@ -65,6 +65,7 @@ WoW Forever.
 
 ### Released
 
+- **LagLens reports:** with LagLens installed, the hub reports its addon scans and the Options pages it shows in tabs, plus its state (how many addons it read, its slowest scan of the last minute, which tab is open), so a lag snapshot shows what the hub was doing. It does nothing without LagLens.
 - **A two-minute tour of the hub** (`/so demo`): made-up addons in the real window, marked DEMO, one step per feature with Back, Next and End tour. Nothing is saved, and no addon's settings can change during it; each addon's tab offers that addon's own tour. `/so demo next`, `back`, `off`, or a step's name.
 - **Welcome and What's new popups:** a welcome on a fresh install and the highlights after an update, once per version, each with a Take the tour button. `/so whatsnew` shows it again.
 - **Key binding:** Esc > Options > Key Bindings > Standing Orders has "Open or close Standing Orders". The hub is also in the AddOns compartment button on clients that have one.
