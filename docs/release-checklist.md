@@ -88,6 +88,6 @@ Feature ideas aren't test rows: they live in [BACKLOG.md](../BACKLOG.md).
 
 ### 2.2.31 LagLens reports (#31)
 
-- 2.2.31.1 [beta] [P1] After a full restart (new file in the TOC), with LagLens on: no Lua errors, and `/laglens api` lists StandingOrders with addons, members, pages and scanWorstMs.
-- 2.2.31.2 [release] [P2] A few days of play with LagLens on: no LagLens snapshot names StandingOrders (a watch trigger or in cpu.top), and its watch log stays under a few ms. Checked from LagLens.lua after the game exits.
+- 2.2.31.1 [beta] [P1] After a full restart (new file in the TOC), with LagLens on: no Lua errors, and `/laglens api` lists StandingOrders with addons, members, pages and scanWorstMs. **Passed 2027-01-01:** proven on disk, LagLens.lua holds 40 snapshots with the hub's state (addons, members, pages, scanWorstMs) from this build, and BugGrabber has no Standing Orders error.
+- 2.2.31.2 [backlog] [P2] A few days of play with LagLens on: no LagLens snapshot names StandingOrders (a watch trigger or in cpu.top), and its watch log stays under a few ms. Checked from LagLens.lua after the game exits.
 - 2.2.31.3 [backlog] [P4] With LagLens off or not installed, `/so` works as before.
